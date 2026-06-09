@@ -1,0 +1,1037 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ALCLEAR × GLART – Lernapp</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0;}
+:root{--bg:#0a0a0f;--bg2:#111118;--bg3:#1a1a2e;--border:#1e1e3a;--text:#e8e8f0;--sub:#6b7280;--sub2:#9ca3af;--accent:#6366f1;--green:#10b981;--red:#ef4444;--yellow:#f59e0b;--card:rgba(255,255,255,0.03);}
+body.light{--bg:#f0f2f5;--bg2:#fff;--bg3:#e8eaf0;--border:#d1d5db;--text:#111827;--sub:#6b7280;--sub2:#9ca3af;--card:#fff;}
+body{font-family:-apple-system,'Inter',sans-serif;background:var(--bg);color:var(--text);min-height:100vh;transition:background .3s,color .3s;}
+::-webkit-scrollbar{width:4px;}::-webkit-scrollbar-thumb{background:#555;border-radius:2px;}
+.app{display:flex;flex-direction:column;min-height:100vh;}
+.topbar{background:var(--bg2);border-bottom:1px solid var(--border);padding:12px 20px;display:flex;align-items:center;justify-content:space-between;position:sticky;top:0;z-index:100;}
+.logo{font-size:12px;font-weight:800;letter-spacing:2px;color:var(--accent);text-transform:uppercase;}
+.pb-wrap{width:140px;background:var(--border);border-radius:999px;height:6px;overflow:hidden;}
+.pb-fill{height:100%;border-radius:999px;background:linear-gradient(90deg,var(--accent),var(--green));transition:width .4s;}
+.xp-badge{background:rgba(99,102,241,.15);border:1px solid rgba(99,102,241,.3);border-radius:999px;padding:3px 11px;font-size:12px;font-weight:700;color:var(--accent);}
+.mode-btn{background:var(--bg3);border:1px solid var(--border);border-radius:8px;padding:5px 10px;cursor:pointer;font-size:13px;color:var(--text);}
+.screen{display:none;flex:1;padding:20px;max-width:900px;margin:0 auto;width:100%;}
+.screen.active{display:block;}
+/* HOME */
+.hero{text-align:center;padding:32px 0 24px;}
+.hero h1{font-size:26px;font-weight:900;margin-bottom:6px;}
+.hero p{color:var(--sub);font-size:13px;}
+.stats-row{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-bottom:22px;}
+.stat-box{background:var(--card);border:1px solid var(--border);border-radius:12px;padding:12px 14px;}
+.stat-box .sv{font-size:20px;font-weight:800;color:var(--accent);}
+.stat-box .sl{font-size:11px;color:var(--sub);margin-top:1px;}
+.chapters-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:20px;}
+.ch-card{background:var(--card);border:1px solid var(--border);border-radius:14px;padding:18px;cursor:pointer;transition:all .2s;position:relative;overflow:hidden;}
+.ch-card:hover{transform:translateY(-2px);}
+.ch-card.locked{opacity:.4;cursor:not-allowed;}
+.ch-card.done{border-color:var(--green);}
+.ch-emoji{font-size:28px;margin-bottom:8px;}
+.ch-card h3{font-size:14px;font-weight:700;margin-bottom:4px;}
+.ch-meta{font-size:11px;color:var(--sub);margin-bottom:10px;}
+.ch-pbar{background:var(--border);border-radius:999px;height:4px;overflow:hidden;}
+.ch-pbar-fill{height:100%;border-radius:999px;transition:width .3s;}
+.done-badge{position:absolute;top:12px;right:12px;background:var(--green);color:#fff;font-size:10px;font-weight:700;padding:2px 7px;border-radius:999px;}
+.lock-icon{position:absolute;top:12px;right:12px;font-size:16px;opacity:.5;}
+.action-row{display:flex;gap:10px;flex-wrap:wrap;}
+/* LESSON */
+.lesson-hdr{display:flex;align-items:center;gap:12px;margin-bottom:18px;}
+.back-btn{background:var(--bg3);border:1px solid var(--border);border-radius:8px;padding:7px 13px;cursor:pointer;font-size:12px;color:var(--text);}
+.lesson-title{font-size:18px;font-weight:800;}
+.lesson-sub{font-size:11px;color:var(--sub);margin-top:2px;}
+.parts-nav{display:flex;gap:6px;margin-bottom:18px;flex-wrap:wrap;}
+.part-dot{width:26px;height:26px;border-radius:999px;border:2px solid var(--border);display:flex;align-items:center;justify-content:center;font-size:10px;font-weight:700;transition:all .2s;cursor:pointer;}
+.part-dot.done{background:var(--green);border-color:var(--green);color:#fff;}
+.part-dot.active{background:var(--accent);border-color:var(--accent);color:#fff;}
+.part-dot.locked{opacity:.3;cursor:not-allowed;}
+/* PRODUCT PAGE */
+.prod-page{background:var(--card);border:1px solid var(--border);border-radius:16px;overflow:hidden;margin-bottom:16px;}
+.prod-header{display:grid;grid-template-columns:200px 1fr;min-height:180px;}
+.prod-visual{display:flex;align-items:center;justify-content:center;padding:20px;}
+.prod-info{padding:22px 22px 22px 0;}
+.prod-name{font-size:18px;font-weight:800;margin-bottom:4px;}
+.prod-artnr{font-size:12px;color:var(--accent);font-weight:700;margin-bottom:10px;}
+.prod-tagrow{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:12px;}
+.tag{background:rgba(99,102,241,.12);border:1px solid rgba(99,102,241,.25);border-radius:6px;padding:3px 9px;font-size:11px;font-weight:600;color:var(--accent);}
+.tag.g{background:rgba(16,185,129,.1);border-color:rgba(16,185,129,.3);color:var(--green);}
+.tag.r{background:rgba(239,68,68,.08);border-color:rgba(239,68,68,.2);color:var(--red);}
+.tag.y{background:rgba(245,158,11,.1);border-color:rgba(245,158,11,.25);color:var(--yellow);}
+.prod-desc{font-size:13px;line-height:1.7;color:var(--sub2);}
+.prod-body{padding:18px 22px;border-top:1px solid var(--border);}
+.prod-body h3{font-size:13px;font-weight:700;color:var(--sub);text-transform:uppercase;letter-spacing:1px;margin-bottom:10px;}
+.price-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:8px;margin-bottom:14px;}
+.price-box{background:var(--bg3);border:1px solid var(--border);border-radius:10px;padding:10px 12px;}
+.price-box .pv{font-size:18px;font-weight:800;color:var(--text);}
+.price-box .pl{font-size:11px;color:var(--sub);margin-top:1px;}
+.price-box .pa{font-size:10px;color:var(--accent);margin-top:2px;font-weight:700;}
+.info-box{background:rgba(99,102,241,.08);border-left:3px solid var(--accent);border-radius:0 8px 8px 0;padding:10px 14px;margin:10px 0;font-size:13px;line-height:1.6;color:var(--sub2);}
+.info-box.green{background:rgba(16,185,129,.08);border-color:var(--green);}
+.info-box.red{background:rgba(239,68,68,.06);border-color:var(--red);}
+.steps{margin:10px 0;}
+.step{display:flex;gap:10px;margin-bottom:8px;align-items:flex-start;}
+.step-num{width:20px;height:20px;border-radius:999px;background:var(--accent);color:#fff;font-size:10px;font-weight:800;display:flex;align-items:center;justify-content:center;flex-shrink:0;margin-top:1px;}
+.step-text{font-size:13px;line-height:1.5;color:var(--sub2);}
+.cross-sell-row{display:flex;flex-wrap:wrap;gap:8px;}
+.cs-item{background:var(--bg3);border:1px solid var(--border);border-radius:8px;padding:7px 12px;font-size:12px;color:var(--sub2);}
+.cs-item strong{color:var(--text);display:block;font-size:11px;margin-bottom:1px;}
+/* CONTENT BLOCKS */
+.content-card{background:var(--card);border:1px solid var(--border);border-radius:14px;padding:20px;margin-bottom:14px;}
+.content-card h2{font-size:17px;font-weight:800;margin-bottom:12px;}
+.content-card p{font-size:13px;line-height:1.75;color:var(--sub2);margin-bottom:10px;}
+.highlight{background:rgba(99,102,241,.09);border-left:3px solid var(--accent);border-radius:0 8px 8px 0;padding:11px 14px;margin:12px 0;font-size:13px;line-height:1.6;}
+.highlight.green{background:rgba(16,185,129,.08);border-color:var(--green);}
+.tbl-wrap{overflow-x:auto;margin:12px 0;}
+table{width:100%;border-collapse:collapse;font-size:13px;}
+th{background:rgba(99,102,241,.15);color:var(--accent);font-weight:700;padding:9px 11px;text-align:left;border-bottom:1px solid var(--border);}
+td{padding:8px 11px;border-bottom:1px solid var(--border);color:var(--sub2);}
+tr:last-child td{border-bottom:none;}
+tr:hover td{background:rgba(255,255,255,.02);}
+.next-btn{background:var(--accent);color:#fff;border:none;border-radius:12px;padding:12px 26px;font-size:14px;font-weight:700;cursor:pointer;width:100%;transition:opacity .2s;margin-top:6px;}
+.next-btn:hover{opacity:.9;}
+.next-btn.green{background:var(--green);}
+.next-btn.secondary{background:var(--bg3);color:var(--text);border:1px solid var(--border);}
+/* QUIZ */
+.quiz-card{background:var(--card);border:1px solid var(--border);border-radius:14px;padding:22px;margin-bottom:14px;}
+.quiz-prog{font-size:11px;color:var(--sub);margin-bottom:6px;}
+.qpb{background:var(--border);border-radius:999px;height:4px;overflow:hidden;margin-bottom:16px;}
+.qpf{height:100%;background:var(--accent);border-radius:999px;transition:width .3s;}
+.quiz-q{font-size:15px;font-weight:700;margin-bottom:16px;line-height:1.5;}
+.options{display:flex;flex-direction:column;gap:8px;}
+.opt{background:var(--bg3);border:2px solid var(--border);border-radius:10px;padding:11px 14px;cursor:pointer;font-size:13px;transition:all .15s;text-align:left;}
+.opt:hover{border-color:var(--accent);}
+.opt.correct{background:rgba(16,185,129,.12);border-color:var(--green);color:var(--green);}
+.opt.wrong{background:rgba(239,68,68,.1);border-color:var(--red);color:var(--red);}
+.opt.disabled{cursor:not-allowed;}
+.feedback{margin-top:12px;padding:11px 14px;border-radius:10px;font-size:13px;line-height:1.5;}
+.feedback.ok{background:rgba(16,185,129,.1);border:1px solid rgba(16,185,129,.3);color:var(--green);}
+.feedback.nok{background:rgba(239,68,68,.08);border:1px solid rgba(239,68,68,.2);color:var(--red);}
+/* RESULT */
+.result-card{background:var(--card);border:1px solid var(--border);border-radius:18px;padding:28px;text-align:center;margin-bottom:16px;}
+.result-score{font-size:52px;font-weight:900;margin-bottom:4px;}
+.result-stars{font-size:28px;letter-spacing:4px;margin:10px 0;}
+.result-msg{font-size:13px;color:var(--sub2);line-height:1.6;max-width:380px;margin:0 auto 18px;}
+.wrong-list{text-align:left;margin-top:14px;}
+.wrong-item{background:rgba(239,68,68,.06);border:1px solid rgba(239,68,68,.18);border-radius:10px;padding:11px 13px;margin-bottom:7px;font-size:12px;}
+.wi-q{font-weight:700;margin-bottom:3px;}
+.wi-a{color:var(--green);}
+/* BIG TEST */
+.bigtest-intro{text-align:center;padding:30px 0;}
+.bigtest-intro .bi-emoji{font-size:48px;margin-bottom:12px;}
+.bigtest-intro h2{font-size:21px;font-weight:800;margin-bottom:6px;}
+.bigtest-intro p{color:var(--sub);font-size:13px;margin-bottom:22px;max-width:380px;margin-left:auto;margin-right:auto;}
+/* ANALYTICS */
+.ana-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:18px;}
+.ana-card{background:var(--card);border:1px solid var(--border);border-radius:13px;padding:16px;}
+.ana-card h3{font-size:11px;font-weight:700;color:var(--sub);text-transform:uppercase;letter-spacing:1px;margin-bottom:12px;}
+.bar-row{display:flex;align-items:center;gap:8px;margin-bottom:7px;}
+.bar-label{font-size:11px;width:110px;flex-shrink:0;color:var(--sub2);}
+.bar-track{flex:1;background:var(--border);border-radius:999px;height:7px;overflow:hidden;}
+.bar-fill{height:100%;border-radius:999px;transition:width .6s;}
+.bar-pct{font-size:11px;font-weight:700;width:34px;text-align:right;}
+.toast{position:fixed;top:16px;right:16px;z-index:9999;background:#1d4ed8;color:#fff;padding:10px 16px;border-radius:11px;font-weight:700;font-size:13px;box-shadow:0 6px 24px rgba(0,0,0,.4);display:none;animation:tin .2s ease;}
+@keyframes tin{from{opacity:0;transform:translateY(-8px);}to{opacity:1;transform:translateY(0);}}
+@media(max-width:600px){.chapters-grid,.ana-grid,.stats-row{grid-template-columns:1fr;}.prod-header{grid-template-columns:1fr;}.prod-info{padding:16px;}.prod-visual{padding:16px;}}
+</style>
+</head>
+<body>
+<div class="toast" id="toast"></div>
+<div class="app">
+<div class="topbar">
+  <div style="display:flex;align-items:center;gap:12px;">
+    <div class="logo">ALCLEAR × GLART</div>
+    <div class="pb-wrap"><div class="pb-fill" id="globalBar" style="width:0%"></div></div>
+    <span style="font-size:11px;color:var(--sub)" id="globalPct">0%</span>
+  </div>
+  <div style="display:flex;align-items:center;gap:8px;">
+    <div class="xp-badge">⚡ <span id="totalXP">0</span> XP</div>
+    <button class="mode-btn" onclick="toggleMode()" id="modeBtn">☀️</button>
+  </div>
+</div>
+
+<!-- HOME -->
+<div class="screen active" id="screen-home">
+  <div class="hero"><h1>Deine Einarbeitung 🚀</h1><p>5 Kapitel · Pro Produkt eine eigene Seite · Tests · Großer Abschlusstest</p></div>
+  <div class="stats-row" id="homeStats"></div>
+  <div style="font-size:11px;font-weight:700;letter-spacing:2px;color:var(--sub);text-transform:uppercase;margin-bottom:12px;">Lernkapitel</div>
+  <div class="chapters-grid" id="chaptersGrid"></div>
+  <div class="action-row" id="homeActions"></div>
+</div>
+
+<!-- LESSON -->
+<div class="screen" id="screen-lesson">
+  <div class="lesson-hdr">
+    <button class="back-btn" onclick="goHome()">← Übersicht</button>
+    <div><div class="lesson-title" id="lessonTitle"></div><div class="lesson-sub" id="lessonSub"></div></div>
+  </div>
+  <div class="parts-nav" id="partsNav"></div>
+  <div id="lessonBody"></div>
+</div>
+
+<!-- BIG TEST -->
+<div class="screen" id="screen-bigtest">
+  <div class="lesson-hdr">
+    <button class="back-btn" onclick="goHome()">← Übersicht</button>
+    <div><div class="lesson-title">🏆 Großer Abschlusstest</div><div class="lesson-sub">Alle Kapitel · 30 Fragen · mind. 80% zum Bestehen</div></div>
+  </div>
+  <div id="bigtestBody"></div>
+</div>
+
+<!-- ANALYTICS -->
+<div class="screen" id="screen-analytics">
+  <div class="lesson-hdr">
+    <button class="back-btn" onclick="goHome()">← Übersicht</button>
+    <div><div class="lesson-title">📊 Meine Statistiken</div></div>
+  </div>
+  <div id="analyticsBody"></div>
+</div>
+</div>
+
+<script>
+// ===== SVG PRODUCT VISUALS =====
+function svgBottle(color1,color2,label){
+  return `<svg width="80" height="140" viewBox="0 0 80 140" xmlns="http://www.w3.org/2000/svg">
+    <rect x="28" y="2" width="24" height="12" rx="4" fill="${color1}" opacity=".7"/>
+    <rect x="22" y="14" width="36" height="8" rx="3" fill="${color1}"/>
+    <rect x="12" y="22" width="56" height="100" rx="10" fill="url(#b${label})"/>
+    <defs><linearGradient id="b${label}" x1="0" y1="0" x2="1" y2="0"><stop offset="0%" stop-color="${color1}"/><stop offset="100%" stop-color="${color2}"/></linearGradient></defs>
+    <rect x="16" y="50" width="48" height="34" rx="4" fill="white" opacity=".15"/>
+    <text x="40" y="63" text-anchor="middle" fill="white" font-size="8" font-weight="bold" font-family="Arial">ALCLEAR</text>
+    <text x="40" y="74" text-anchor="middle" fill="white" font-size="6" font-family="Arial">${label}</text>
+    <rect x="28" y="120" width="24" height="20" rx="0 0 8 8" fill="${color1}" opacity=".5"/>
+    <rect x="14" y="36" width="4" height="20" rx="2" fill="white" opacity=".12"/>
+  </svg>`;
+}
+function svgKanister(color,label){
+  return `<svg width="90" height="120" viewBox="0 0 90 120" xmlns="http://www.w3.org/2000/svg">
+    <rect x="5" y="20" width="80" height="90" rx="8" fill="url(#k${label})"/>
+    <defs><linearGradient id="k${label}" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="${color}"/><stop offset="100%" stop-color="${color}88"/></linearGradient></defs>
+    <rect x="30" y="5" width="30" height="18" rx="4" fill="${color}"/>
+    <rect x="38" y="2" width="14" height="8" rx="3" fill="${color}cc"/>
+    <rect x="10" y="50" width="70" height="40" rx="4" fill="white" opacity=".12"/>
+    <text x="45" y="66" text-anchor="middle" fill="white" font-size="8" font-weight="bold" font-family="Arial">ALCLEAR</text>
+    <text x="45" y="78" text-anchor="middle" fill="white" font-size="6" font-family="Arial">${label}</text>
+    <rect x="8" y="30" width="5" height="30" rx="2" fill="white" opacity=".1"/>
+    <rect x="5" y="20" width="80" height="8" rx="4 4 0 0" fill="white" opacity=".08"/>
+  </svg>`;
+}
+function svgPad(color,label){
+  return `<svg width="100" height="80" viewBox="0 0 100 80" xmlns="http://www.w3.org/2000/svg">
+    <ellipse cx="50" cy="55" rx="44" ry="14" fill="#00000033"/>
+    <ellipse cx="50" cy="40" rx="44" ry="28" fill="url(#p${label})"/>
+    <defs><radialGradient id="p${label}" cx="40%" cy="40%"><stop offset="0%" stop-color="${color}dd"/><stop offset="100%" stop-color="${color}"/></radialGradient></defs>
+    <ellipse cx="50" cy="28" rx="34" ry="14" fill="white" opacity=".15"/>
+    <text x="50" y="44" text-anchor="middle" fill="white" font-size="9" font-weight="bold" font-family="Arial">${label}</text>
+  </svg>`;
+}
+function svgTuch(color,label){
+  return `<svg width="100" height="90" viewBox="0 0 100 90" xmlns="http://www.w3.org/2000/svg">
+    <rect x="5" y="10" width="90" height="70" rx="8" fill="url(#t${label})"/>
+    <defs><linearGradient id="t${label}" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="${color}cc"/><stop offset="100%" stop-color="${color}66"/></linearGradient></defs>
+    <line x1="5" y1="25" x2="95" y2="25" stroke="white" stroke-width="1" opacity=".15"/>
+    <line x1="5" y1="40" x2="95" y2="40" stroke="white" stroke-width="1" opacity=".15"/>
+    <line x1="5" y1="55" x2="95" y2="55" stroke="white" stroke-width="1" opacity=".15"/>
+    <line x1="5" y1="70" x2="95" y2="70" stroke="white" stroke-width="1" opacity=".15"/>
+    <line x1="25" y1="10" x2="25" y2="80" stroke="white" stroke-width="1" opacity=".15"/>
+    <line x1="50" y1="10" x2="50" y2="80" stroke="white" stroke-width="1" opacity=".15"/>
+    <line x1="75" y1="10" x2="75" y2="80" stroke="white" stroke-width="1" opacity=".15"/>
+    <text x="50" y="48" text-anchor="middle" fill="white" font-size="9" font-weight="bold" font-family="Arial">${label}</text>
+  </svg>`;
+}
+function svgMaschine(color,label){
+  return `<svg width="110" height="90" viewBox="0 0 110 90" xmlns="http://www.w3.org/2000/svg">
+    <rect x="20" y="15" width="70" height="45" rx="12" fill="url(#m${label})"/>
+    <defs><linearGradient id="m${label}" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="${color}"/><stop offset="100%" stop-color="${color}88"/></linearGradient></defs>
+    <rect x="35" y="58" width="40" height="12" rx="6" fill="${color}99"/>
+    <ellipse cx="55" cy="75" rx="25" ry="10" fill="${color}55"/>
+    <circle cx="55" cy="75" rx="15" ry="8" fill="${color}aa"/>
+    <rect x="30" y="25" width="50" height="25" rx="6" fill="white" opacity=".08"/>
+    <text x="55" y="36" text-anchor="middle" fill="white" font-size="8" font-weight="bold" font-family="Arial">FLEX</text>
+    <text x="55" y="47" text-anchor="middle" fill="white" font-size="6" font-family="Arial">${label}</text>
+    <circle cx="80" cy="28" rx="5" ry="5" fill="white" opacity=".2"/>
+  </svg>`;
+}
+
+// ===== DATA =====
+const CHAPTERS = [
+{id:1,title:"Chemie & Reiniger",emoji:"🧪",color:"#2563eb",
+parts:[
+{id:"1-0",title:"Einführung: Warum Chemie so wichtig ist",type:"intro",
+ svg:`<svg width="100" height="100" viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg"><circle cx="50" cy="50" r="45" fill="rgba(37,99,235,0.15)" stroke="#2563eb" stroke-width="2"/><text x="50" y="58" text-anchor="middle" font-size="36" font-family="Arial">🧪</text></svg>`,
+ content:[
+  {type:"h2",text:"Warum Chemie der Einstieg ist"},
+  {type:"p",text:"Bevor ein Fahrzeug poliert, versiegelt oder gepflegt wird, muss es gereinigt sein. Die richtige Chemie am richtigen Ort spart Zeit, schützt das Material und macht den Unterschied zwischen Profi-Ergebnis und Schaden."},
+  {type:"highlight",text:"🔑 Grundprinzip: 721 = 1 Liter gebrauchsfertig · 722 = Großgebinde/Konzentrat. Diese Logik gilt für fast alle ALCLEAR-Reiniger!"},
+  {type:"p",text:"Im B2B-Verkauf (Aufbereiter, Werkstätten, Autohäuser) sind Kanister-Formate entscheidend – sie senken den Preis pro Liter deutlich. Zeige immer die Jahresbedarfsrechnung."},
+  {type:"table",headers:["Begriff","Bedeutung","Beispiel"],rows:[
+    ["721 = 1L","Gebrauchsfertig, sofort einsatzbereit","721FR = 1L Felgenreiniger"],
+    ["722 = Großgebinde","Konzentrat, günstiger pro Liter","722FR = 20L Felgenreiniger"],
+    ["Alkalisch","Laugenartig, stark gegen Schmutz/Fett","Vorreiniger, Insektenentferner"],
+    ["pH-neutral","Schonend, weder sauer noch alkalisch","Felgenreiniger 721FR"],
+    ["Säurefrei","Kein Säureanteil – materialschonend","Beide Felgenreiniger"],
+    ["Lösemittelbasiert","Löst Kleber, Teer, hartnäckige Flecken","722FE"],
+  ]},
+  {type:"highlight",text:"⚡ Merksatz: Nicht Artikelnummern auswendig lernen – verstehen! 721 = klein & fertig, 722 = groß & Konzentrat."},
+ ],
+ questions:[
+  {q:"Was bedeutet '721' in der ALCLEAR-Artikelnummer?",opts:["Großgebinde Konzentrat","1 Liter gebrauchsfertig","Premium-Qualität","Automotive-Serie"],correct:1,explain:"721 = immer 1 Liter, gebrauchsfertig. 722 = Großgebinde/Konzentrat. Diese Logik gilt für fast alle Produkte."},
+  {q:"Was ist der Hauptunterschied zwischen alkalischen und pH-neutralen Reinigern?",opts:["Alkalisch ist teurer","pH-neutral ist schonender, alkalisch ist stärker gegen Schmutz","Alkalisch riecht besser","Kein Unterschied"],correct:1,explain:"pH-neutral = materialschonend (z.B. Felgen). Alkalisch = stärker, für hartnäckigen Schmutz, Insekten, Fett."},
+  {q:"Warum sind Kanister (722) für B2B-Kunden attraktiver?",opts:["Weil sie schöner aussehen","Günstiger pro Liter + weniger Bestellaufwand","Weil sie mehr Varianten haben","Kein Unterschied zum 1L"],correct:1,explain:"Kanister = deutlich günstiger pro Liter. Bei professionellem Verbrauch macht das jährlich viel Geld aus."},
+ ]
+},
+{id:"1-1",title:"Vorreiniger 722VR",type:"product",
+ svg:svgKanister("#1e40af","Vorreiniger"),
+ product:{name:"ALCLEAR® Vorreiniger",artnr:"722VR",tags:["alkalisch","schaumstark","Konzentrat","Profi"],
+  prices:[{label:"25 Liter Kanister",price:"3,75 €/L",sub:"= 93,75 € gesamt",hint:"Profi-Gebinde"}],
+  desc:"Konzentrierter, alkalischer und schaumstarker Vorreiniger für die professionelle Pkw- und Lkw-Vorwäsche. Löst Insekten, Vogelkot, Straßenschmutz und hartnäckige Anhaftungen effektiv, bevor der Kontaktwäsche beginnt.",
+  why:"Mechanischer Kontakt auf einem dreckigen Lack verursacht Kratzer. Der Vorreiniger löst den groben Schmutz vorab – das ist der erste Schritt zu einem kratzerfreien Ergebnis.",
+  anwendung:["Unverdünnt oder verdünnt auf die Karosserie sprühen","Einwirkzeit 1–3 Minuten","Mit Hochdrucklanze abspülen","Danach reguläre Wäsche mit Autoshampoo"],
+  crosssell:[{name:"Autoshampoo 721AS",desc:"Folgeschritt Wäsche"},{name:"Insektenschwamm 6080FS",desc:"Mechanische Unterstützung"},{name:"Schaumsprüher DPF",desc:"Gleichmäßiger Auftrag"}],
+  merksatz:"Profi-Anwendung: immer auf kalter Karosserie anwenden, nicht in der prallen Sonne.",
+  objection:"Einwand 'Zu aggressiv?': Für Profi-Anwendung konzipiert. Einwirkzeit beachten, auf empfindlichen Flächen (z.B. Mattes Finish) vorher testen.",
+ },
+ questions:[
+  {q:"Was ist die Hauptaufgabe des Vorbeinigers 722VR?",opts:["Lack versiegeln","Grobschmutz vor der Kontaktwäsche lösen","Felgen reinigen","Cockpit reinigen"],correct:1,explain:"Vorreiniger löst Schmutz vorab, damit mechanischer Kontakt (Waschen) den Lack nicht verkratzt."},
+  {q:"Wie ist die Anwendungsreihenfolge?",opts:["Shampoo → Vorreiniger → Spülen","Vorreiniger aufsprühen → Einwirken → Abspülen → Shampoo","Vorreiniger + Shampoo gleichzeitig","Erst trocknen, dann Vorreiniger"],correct:1,explain:"Vorreiniger → Einwirkzeit → Abspülen → erst dann Shampoo-Wäsche. Das schützt den Lack optimal."},
+  {q:"Der Vorreiniger 722VR ist wie viele Liter und zu welchem Preis?",opts:["1L für 3,75 €","20L für 3,75 €/L","25L für 3,75 €/L","10L für 6,80 €/L"],correct:2,explain:"722VR = 25 Liter Kanister Konzentrat zu 3,75 €/Liter = 93,75 € gesamt."},
+ ]
+},
+{id:"1-2",title:"Insektenentferner 721IE / 722IE",type:"product",
+ svg:svgBottle("#15803d","#22c55e","Insekten"),
+ product:{name:"ALCLEAR® Insektenentferner",artnr:"721IE / 722IE",tags:["alkalisch","lackschonend","Glas","Chrom","Kunststoff"],
+  prices:[{label:"1L Sprühflasche",price:"5,15 €/L",sub:"= 5,15 € gesamt",hint:"Gebrauchsfertig"},{label:"20L Kanister",price:"4,65 €/L",sub:"= 93,00 € gesamt",hint:"Konzentrat B2B"}],
+  desc:"Alkalischer Spezialreiniger für die rückstandslose und schonende Entfernung von Insektenresten auf Lack, Chrom, Glas und Kunststoff. Insekten können durch ihre Säure dauerhaften Lackschaden verursachen, wenn sie nicht zeitnah entfernt werden.",
+  why:"Insektenreste sind leicht sauer und beginnen bei Wärme sofort den Klarlack anzugreifen. Der Insektenentferner neutralisiert und löst die Rückstände ohne aggressives Schrubben.",
+  anwendung:["Auf feuchter oder trockener Oberfläche aufsprühen","Einwirkzeit 2–5 Minuten","Mit Insektenschwamm oder weichem Tuch abwischen","Mit Wasser abspülen – danach normale Wäsche"],
+  crosssell:[{name:"Insektenschwamm 6080FS",desc:"Mechanische Unterstützung"},{name:"Vorreiniger 722VR",desc:"Bei starker Verschmutzung vorher"},{name:"Autoshampoo 721AS",desc:"Folgeschritt"}],
+  merksatz:"Stärkstes Argument: Sommer-Saison! Vielfahrer, Autobahn, warme Tage = ständig Insekten. Wiederkaufsprodukt!",
+  objection:"Einwand 'Greift er Lack an?': Nein – er ist speziell für Lack, Chrom, Glas und Kunststoff entwickelt. Bei empfindlichen Oberflächen (z.B. matte Lacke) vorher testen.",
+ },
+ questions:[
+  {q:"Auf welchen Oberflächen ist der Insektenentferner 721IE einsetzbar?",opts:["Nur auf Lack","Nur auf Glas","Lack, Chrom, Glas und Kunststoff","Nur in der Innenreinigung"],correct:2,explain:"721IE ist für Lack, Chrom, Glas und Kunststoff geeignet – vielseitig einsetzbar."},
+  {q:"Warum müssen Insekten schnell entfernt werden?",opts:["Weil es schöner aussieht","Wegen der Säure in Insekten, die den Klarlack angreift","Wegen des Gewichts","Ästhetisch, aber kein Lackschaden"],correct:1,explain:"Insekten sind leicht sauer und können bei Wärme dauerhaften Klarlackschaden verursachen."},
+  {q:"Was ist der Preisunterschied 721IE vs 722IE?",opts:["Gleicher Preis","721IE = 5,15 €/L (1L), 722IE = 4,65 €/L (20L)","722IE ist teurer","721IE gibt es nicht mehr"],correct:1,explain:"721IE = 1L gebrauchsfertig zu 5,15 €/L. 722IE = 20L Kanister Konzentrat zu 4,65 €/L – Kanister günstiger."},
+ ]
+},
+{id:"1-3",title:"Felgenreiniger 721FR / 722FR",type:"product",
+ svg:svgBottle("#b45309","#f59e0b","Felgen"),
+ product:{name:"ALCLEAR® Felgenreiniger, säurefrei",artnr:"721FR / 722FR",tags:["pH-neutral","säurefrei","Farbindikator","Alu & Stahl"],
+  prices:[{label:"1L Sprühflasche",price:"7,90 €/L",sub:"= 7,90 € gesamt",hint:"Gebrauchsfertig"},{label:"20L Kanister",price:"6,80 €/L",sub:"= 136,00 € gesamt",hint:"Konzentrat B2B"}],
+  desc:"pH-neutraler Felgenreiniger zur Entfernung von Bremsabrieb, Straßenschmutz und Flugrost. Haftet zuverlässig an der Felge und zeigt die Wirkung durch einen sichtbaren Farbindikator an. Glaseffekt auf allen Felgentypen.",
+  why:"Felgen sind durch Bremsstaub (Metallpartikel + Hitze) extrem stark belastet. Der Farbindikator zeigt dem Kunden die Wirkung sichtbar – das ist ein starkes Verkaufsargument!",
+  anwendung:["Auf trockene oder feuchte Felge sprühen","Einwirkzeit 2–5 Min – Farbe wechselt (Farbindikator)","Mit Felgenhandschuh oder Bürste einarbeiten","Gründlich abspülen"],
+  crosssell:[{name:"Felgenhandschuh 950013B",desc:"Reinigung in der Felge"},{name:"Felgenreiniger Plus 721FRP",desc:"Bei hartnäckigem Bremsstaub"},{name:"Druckpumpzerstäuber DPZ15",desc:"Professioneller Auftrag"}],
+  merksatz:"Farbindikator = Kundenerlebnis! Wenn die Felge lila/rot wird, sieht der Kunde die Wirkung live. Ideal für Demos und Erstgespräche.",
+  objection:"Einwand 'Reicht für schwer verschmutzte Felgen?': Für Standardreinigung ja. Bei extrem hartnäckigem Bremsstaub: Felgenreiniger Plus 721FRP.",
+ },
+ questions:[
+  {q:"Was macht den Farbindikator beim Felgenreiniger 721FR so besonders?",opts:["Er zeigt an, dass das Produkt verbraucht ist","Die Wirkung wird für den Kunden sichtbar – starkes Verkaufsargument","Nur dekorativer Effekt","Er zeigt die Temperatur an"],correct:1,explain:"Farbindikator = Wirkung sichtbar. Kunden sehen, dass das Produkt arbeitet. Ideal für Demos und Erstgespräche."},
+  {q:"Was bedeutet 'pH-neutral' beim Felgenreiniger?",opts:["Starke alkalische Wirkung","Säurehaltig","Weder sauer noch alkalisch = materialschonend","Ohne Chemie"],correct:2,explain:"pH-neutral = materialschonend für Alu, Chrom und Stahl – reinigt effektiv ohne Angriff auf das Felgenmaterial."},
+  {q:"Preis 721FR (1L) vs 722FR (20L)?",opts:["Gleicher Preis pro Liter","721FR = 7,90 €/L, 722FR = 6,80 €/L","722FR ist teurer","721FR gibt es nur in 5L"],correct:1,explain:"721FR = 7,90 €/L (1L). 722FR = 6,80 €/L (20L Kanister). Kanister günstiger."},
+ ]
+},
+{id:"1-4",title:"Felgenreiniger Plus 721FRP / 722FRP",type:"product",
+ svg:svgBottle("#dc2626","#ef4444","FRP"),
+ product:{name:"ALCLEAR® Felgenreiniger Plus",artnr:"721FRP / 722FRP",tags:["hochalkalisch","säurefrei","Hochleistung","starke Verschmutzung"],
+  prices:[{label:"1L Sprühflasche",price:"6,50 €/L",sub:"= 6,50 € gesamt",hint:"Gebrauchsfertig"},{label:"20L Kanister",price:"5,20 €/L",sub:"= 104,00 € gesamt",hint:"Konzentrat B2B"}],
+  desc:"Stark alkalischer Hochleistungs-Felgenreiniger für hartnäckigen Bremsstaub und starke Verschmutzungen. Konzentrierte Wirkung bei weiterhin säurefreier Formel. Der 'große Bruder' des pH-neutralen Felgenreinigers.",
+  why:"Wenn der reguläre Felgenreiniger nicht ausreicht – z.B. bei Lkw, Bussen oder Fahrzeugen mit besonders starkem Bremsabrieb – greift der Plus mit höherer alkalischer Kraft.",
+  anwendung:["Auf Felge sprühen, Einwirkzeit 2–4 Min","Stark alkalisch → nicht auf empfindliche Oberflächen (Chrom)","Mit Bürste oder Handschuh einarbeiten","Gründlich abspülen"],
+  crosssell:[{name:"Felgenreiniger 721FR",desc:"Standardfall, schonender"},{name:"Felgenhandschuh 950013B",desc:"Reinigung"},{name:"Druckpumpzerstäuber DPZ15",desc:"Profi-Auftrag"}],
+  merksatz:"Einwand 'Warum Plus wenn FR schon gut ist?' → FR = Standard & schonend. FRP = für starke Fälle. Immer fragen: Wie stark ist der Bremsstaub?",
+  objection:"Einwand 'Ist das sicher für Alufelgen?': Säurefrei = ja. Hochalkalisch = auf empfindlichen Oberflächen wie Chrom vorsichtig sein.",
+ },
+ questions:[
+  {q:"Was unterscheidet Felgenreiniger Plus (721FRP) vom normalen Felgenreiniger (721FR)?",opts:["FRP ist pH-neutral, FR hochalkalisch","FR ist pH-neutral/schonend, FRP hochalkalisch/stärker","Kein Unterschied","FRP ist nur für Stahl, FR für Alu"],correct:1,explain:"721FR = pH-neutral, schonend, Standard. 721FRP = hochalkalisch, mehr Power für starke Verschmutzung."},
+  {q:"Wann empfiehlst du den Felgenreiniger Plus?",opts:["Immer, weil er stärker ist","Nur bei Lkw","Bei hartnäckigem Bremsstaub oder wenn der normale FR nicht ausreicht","Nie, zu aggressiv"],correct:2,explain:"Plus = für starke Fälle. Regulärer FR reicht für die meisten PKW. Plus für starken Bremsstaub, Lkw, Busse."},
+  {q:"Preis 721FRP vs 722FRP?",opts:["721FRP = 5,20 €/L, 722FRP = 6,50 €/L","721FRP = 6,50 €/L (1L), 722FRP = 5,20 €/L (20L)","Gleich","721FRP gibt es nicht"],correct:1,explain:"721FRP = 6,50 €/L (1L gebrauchsfertig). 722FRP = 5,20 €/L (20L Kanister Konzentrat)."},
+ ]
+},
+{id:"1-5",title:"Autoshampoo 721AS / 722AS",type:"product",
+ svg:svgBottle("#0891b2","#06b6d4","Shampoo"),
+ product:{name:"ALCLEAR® Autoshampoo",artnr:"721AS / 722AS",tags:["lackschonend","Abperleffekt","NTA-frei","Glanzeffekt"],
+  prices:[{label:"1L Flasche",price:"5,90 €/L",sub:"= 5,90 € gesamt",hint:"Gebrauchsfertig"},{label:"20L Kanister",price:"4,80 €/L",sub:"= 96,00 € gesamt",hint:"Konzentrat B2B"}],
+  desc:"Hochkonzentriertes, lackschonendes Spezialshampoo mit Glanz- und Abperleffekt. NTA-frei (kein Nitrilotriessigsäure) und frei von synthetischen Silikonen. Erzeugt nach der Wäsche einen sattglänzenden Schein.",
+  why:"Günstiges Shampoo kann den Lack entfetten und Versiegelungen angreifen. 721AS ist lackschonend, erzeugt Abperleffekt und kann Versiegelungen sogar auffrischen.",
+  anwendung:["In Eimer mit Wasser verdünnen (ca. 10–30ml/10L)","Mit Waschhandschuh 950013WH auftragen","Von oben nach unten waschen","Mit klarem Wasser abspülen – Trockenwunder drauf"],
+  crosssell:[{name:"Waschhandschuh 950013WH",desc:"12-fache Wasseraufnahme"},{name:"Trockenwunder 820901",desc:"Nachtrocknen"},{name:"Snow Foam 721SF",desc:"Vorwäsche-Schaum"},{name:"Vorreiniger 722VR",desc:"Vorher bei starkem Schmutz"}],
+  merksatz:"Cross-Sell-Dreieck: Autoshampoo + Waschhandschuh + Trockenwunder = komplettes Wäsche-System. Immer als Bundle denken!",
+  objection:"Einwand 'Shampoo haben wir schon': Unterschied = Lackschonung + Abperleffekt + NTA-frei. Kosten-/Nutzen-Rechnung zeigen.",
+ },
+ questions:[
+  {q:"Was ist das beste Cross-Sell-Bundle zum Autoshampoo?",opts:["Schleifpaste + Finishpad","Waschhandschuh + Trockenwunder","Felgenreiniger + Motorpflege","Innenreiniger + Lederpflege"],correct:1,explain:"Das klassische Wäsche-Bundle: Autoshampoo 721AS + Waschhandschuh 950013WH + Trockenwunder 820901."},
+  {q:"Was bedeutet 'NTA-frei'?",opts:["Ohne Natrium","Ohne Nitrilotriessigsäure (bestimmter Zusatzstoff)","Ohne Tenside","Ohne Wasser"],correct:1,explain:"NTA = Nitrilotriessigsäure. NTA-frei ist ein Qualitätsmerkmal für umwelt- und materialschonende Formulierung."},
+  {q:"Preis Autoshampoo 721AS vs 722AS?",opts:["Gleich","721AS = 5,90 €/L (1L), 722AS = 4,80 €/L (20L)","722AS ist teurer","721AS gibt es nur in 5L"],correct:1,explain:"721AS = 5,90 €/L (1L Flasche). 722AS = 4,80 €/L (20L Kanister). Kanister günstiger."},
+ ]
+},
+{id:"1-6",title:"Innenreiniger 721IR & Glasreiniger 721GR",type:"product",
+ svg:svgBottle("#7c3aed","#a78bfa","Innen/Glas"),
+ product:{name:"ALCLEAR® Innenreiniger & Glasreiniger",artnr:"721IR / 722IR · 721GR / 722GR",tags:["Tiefenwirkung","Abperleffekt","Mehrzweck","Cockpit · Scheiben"],
+  prices:[
+   {label:"Innenreiniger 721IR 1L",price:"4,95 €/L",sub:"",hint:"Gebrauchsfertig"},
+   {label:"Innenreiniger 722IR 20L",price:"3,00 €/L",sub:"= 60,00 €",hint:"Konzentrat"},
+   {label:"Glasreiniger 721GR 1L",price:"4,10 €/L",sub:"",hint:"Gebrauchsfertig"},
+   {label:"Glasreiniger 722GR 20L",price:"2,30 €/L",sub:"= 46,00 €",hint:"Konzentrat"},
+  ],
+  desc:"Innenreiniger 721IR: Mehrzweckreiniger mit Tiefenwirkung und angenehmem Duft für Cockpit, Sitze, Böden, Himmel und Polster. Glasreiniger 721GR: Mit Abperleffekt für Autoscheiben, Fenster, Chrom und Kunststoff – innen und außen. Auch als Scheibenwaschanlagenzusatz geeignet.",
+  why:"Der Innenreiniger deckt alle Innenraumflächen ab – ein Produkt für viele Aufgaben. Der Glasreiniger kombiniert mit dem Fishskin-Tuch gibt streifenfreies Glas ohne Chemierückstände.",
+  anwendung:["Innenreiniger: direkt aufsprühen, 1–2 Min einwirken, abwischen","Glasreiniger: auf Tuch oder direkt auf Scheibe, mit Glaspolish-Tuch nachwischen","Glasreiniger kann auch in Scheibenwaschanlagenwasser (verdünnt)"],
+  crosssell:[{name:"Allrounder-Tücher","desc":"Für Cockpit/Innenraum"},{name:"Glaspolish 820051U",desc:"Für Scheiben"},{name:"Fishskin-Tuch 830901",desc:"Streifenfrei"},{name:"Druckpumpzerstäuber DPZ15",desc:"Profi-Auftrag"}],
+  merksatz:"Glasreiniger 722GR: Mit 2,30 €/L einer der günstigsten Artikel im Sortiment – perfektes Wiederkaufsprodukt für B2B!",
+  objection:"Einwand 'Kann der Innenreiniger alles?': Für viele Flächen ja. Empfindliche (Leder, Piano-Lack, Alcantara) vorher testen.",
+ },
+ questions:[
+  {q:"Wofür ist der Innenreiniger 721IR geeignet?",opts:["Nur Cockpit","Nur Polster","Cockpit, Sitze, Böden, Himmel, Polster","Nur Außenreinigung"],correct:2,explain:"721IR = Mehrzweckreiniger für alle Innenraumflächen."},
+  {q:"Welcher Glasreiniger-Preis ist der günstigste pro Liter?",opts:["721GR mit 4,10 €/L","722GR mit 2,30 €/L","721IR mit 4,95 €/L","722IR mit 3,00 €/L"],correct:1,explain:"722GR (20L Kanister) = 2,30 €/L – der günstigste Artikel. Perfektes B2B-Wiederkaufsprodukt."},
+  {q:"Kann der Glasreiniger 721GR auch in der Scheibenwaschanlage genutzt werden?",opts:["Nein, nur außen","Ja, auch als Scheibenwaschanlagenzusatz (verdünnt)","Nur innen","Nicht empfohlen"],correct:1,explain:"Laut Katalog: auch als Zusatz für die Scheibenwaschanlage geeignet."},
+ ]
+},
+]},
+{id:2,title:"Polituren & Versiegelung",emoji:"✨",color:"#7c3aed",
+parts:[
+{id:"2-0",title:"Der Polier-Prozess verstehen",type:"intro",
+ svg:`<svg width="100" height="100" viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg"><circle cx="50" cy="50" r="45" fill="rgba(124,58,237,0.15)" stroke="#7c3aed" stroke-width="2"/><text x="50" y="58" text-anchor="middle" font-size="36" font-family="Arial">✨</text></svg>`,
+ content:[
+  {type:"h2",text:"Der Polier-Prozess: Cut → Finish → Schutz"},
+  {type:"p",text:"Professionelle Lackkorrektur folgt einem klaren Prozess. Jeder Schritt baut auf dem vorherigen auf. Verstehst du den Prozess, weißt du automatisch welches Produkt wann eingesetzt wird."},
+  {type:"highlight",text:"🔑 Prozess: Vorreinigen → Schleifen/Cut → Polieren/Finish → Versiegeln. Nie Schritte überspringen!"},
+  {type:"table",headers:["Schritt","Produkt","Art.-Nr.","Schleifgrad","Glanzwert"],rows:[
+   ["Cut (max)","Schleifpaste","71001SP / 71005SP","9 (hoch)","3,5 (gering)"],
+   ["Cut + Finish","Anti-Holo-Politur","71001AH / 71005AH","3,5 (mittel)","7,5 (gut)"],
+   ["Finish (max)","Finishpolitur","71001F / 71005F","1,5 (gering)","9 (hoch)"],
+   ["Schutz","Schnellversiegelung","71100SV / 71010SV","–","–"],
+  ]},
+  {type:"p",text:"Schleifgrad und Glanzwert gehen IMMER gegenläufig. Hoher Schleifgrad = viel Abtrag, wenig Glanz. Niedriger Schleifgrad = wenig Abtrag, maximaler Glanz. Das ist die Kernlogik."},
+  {type:"highlight",text:"💡 OEM-approved: 71001AH und 71001F haben OEM-Freigabe = für Fahrzeughersteller geeignet. Starkes B2B-Argument für Lackierbetriebe!"},
+  {type:"table",headers:["Begriff","Bedeutung"],rows:[
+   ["Cut / Abtrag","Wie stark das Mittel Lack abträgt"],
+   ["Hologramm","Polierschlieren durch falsches Polieren/Pad"],
+   ["OEM-approved","Freigabe durch Fahrzeughersteller"],
+   ["Silikonfrei","Pflicht in Lackierbetrieben – kein Silikon!"],
+   ["Keine Füllstoffe","Defekte werden wirklich korrigiert, nicht nur kaschiert"],
+  ]},
+ ],
+ questions:[
+  {q:"Was ist der richtige Prozess bei stark verwittertem Lack?",opts:["Finishpolitur → Versiegelung","Schleifpaste → Anti-Holo → Finishpolitur → Versiegelung","Versiegelung reicht","Nur Innenreiniger"],correct:1,explain:"Richtige Reihenfolge: Schleifpaste (Cut) → Anti-Holo-Politur → Finishpolitur → Versiegelung. Nie Schritte überspringen!"},
+  {q:"Schleifgrad 9 bedeutet...",opts:["Maximaler Glanz","Maximaler Abtrag/Cut","Sehr feines Finish","Keine Wirkung"],correct:1,explain:"Schleifgrad 9 = stärkster Abtrag. Schleifgrad 1,5 = kaum Abtrag, maximaler Glanz. Gegenteilig!"},
+  {q:"Was bedeutet 'silikonfrei' für Lackierbetriebe?",opts:["Optional, kein Unterschied","Pflicht – Silikon verursacht Lackierfehler (Fischaugen)","Günstiger in der Produktion","Nur für Endkunden wichtig"],correct:1,explain:"Silikonfrei ist in Lackierbetrieben/OEM Pflicht. Silikon verunreinigt Lack und verursacht Lackierfehler."},
+ ]
+},
+{id:"2-1",title:"Schleifpaste 71001SP / 71005SP",type:"product",
+ svg:svgBottle("#92400e","#b45309","Schleif"),
+ product:{name:"ALCLEAR® Schleifpaste",artnr:"71001SP / 71005SP",tags:["Schleifgrad 9","Cut","verwitterte Lacke","ab 1.500er Korn","Made in Germany"],
+  prices:[{label:"1,0 kg",price:"23,50 €/kg",sub:"= 23,50 € gesamt",hint:"Standardeinheit"},{label:"5,0 kg",price:"21,50 €/kg",sub:"= 107,50 € gesamt",hint:"Mengenrabatt"}],
+  desc:"Maschinenpolitur für starken Abtrag ab Körnung 1.500. Speziell für stark verwitterte Lacke, Unilacke und tiefe Schleifspuren. Erzeugt ein gleichmäßiges Schliffbild als Basis für weitere Politur und Versiegelung. Silikonfrei, keine Füllstoffe.",
+  why:"Das ist der erste echte Korrekturschritt. Die Schleifpaste trägt Lackfehler physikalisch ab – das ist keine Kaschierung. Danach ist die Oberfläche bereit für Finish-Politur.",
+  anwendung:["Mit Lammfellpad oder hartem Schleifpad auftragen","Maschine: Rotation oder Exzenter mit hohem Hub","Rückstände mit Industrial Allrounder oder 2-Seiten-Allrounder abnehmen","Danach zwingend: Anti-Holo-Politur oder Finishpolitur"],
+  crosssell:[{name:"Lammfellpad 86080/860135",desc:"Maximaler Cut"},{name:"Schleifpad hart 558030H",desc:"Hoher Abtrag"},{name:"Anti-Holo-Politur 71001AH",desc:"Folgeschritt"},{name:"Industrial Allrounder A257341",desc:"Rückstände abnehmen"}],
+  merksatz:"Einwand 'Macht sie direkt Glanz?' – Nein! Sie ist der Cut-Schritt. Danach MUSS Finishpolitur folgen. Das ist der Prozess.",
+  objection:"Einwand 'Zu aggressiv für neue Lacke?': Richtig – für neuwertige Lacke direkt die Anti-Holo-Politur oder Finishpolitur. Schleifpaste nur für stark verwitterte/beschädigte Lacke.",
+ },
+ questions:[
+  {q:"Schleifpaste 71001SP eignet sich für...",opts:["Neuwertige Lacke für maximalen Glanz","Stark verwitterte Lacke, Schleifspuren, starke Defekte","Felgenreinigung","Versiegelung"],correct:1,explain:"Schleifpaste = starker Cut für stark verwitterte Lacke und tiefe Schleifspuren. Für neuwertige Lacke → Finishpolitur."},
+  {q:"Preisunterschied 71001SP vs 71005SP?",opts:["Gleicher Preis","71001SP = 23,50 €/kg, 71005SP = 21,50 €/kg","71005SP ist teurer","Kein 5kg gibt es"],correct:1,explain:"71001SP (1kg) = 23,50 €/kg. 71005SP (5kg) = 21,50 €/kg. 5kg günstiger pro kg."},
+  {q:"Was kommt nach der Schleifpaste?",opts:["Direkt versiegeln","Anti-Holo-Politur oder Finishpolitur","Vorreiniger","Innenreiniger"],correct:1,explain:"Schleifpaste ist der Cut-Schritt. Danach MUSS immer Finishpolitur folgen – sonst Schleifspuren sichtbar."},
+ ]
+},
+{id:"2-2",title:"Anti-Holo-Politur 71001AH & Finishpolitur 71001F",type:"product",
+ svg:svgBottle("#4c1d95","#7c3aed","Politur"),
+ product:{name:"Anti-Hologramm-Politur & Finishpolitur",artnr:"71001AH / 71001F",tags:["OEM-approved","hologrammfrei","Tiefenglanz","silikonfrei","One-Step möglich"],
+  prices:[
+   {label:"Anti-Holo 71001AH 1kg",price:"26,50 €/kg",sub:"",hint:"Schleifgrad 3,5 / Glanz 7,5"},
+   {label:"Anti-Holo 71005AH 5kg",price:"24,50 €/kg",sub:"= 122,50 €",hint:"Mengenrabatt"},
+   {label:"Finishpolitur 71001F 1kg",price:"24,50 €/kg",sub:"",hint:"Schleifgrad 1,5 / Glanz 9"},
+   {label:"Finishpolitur 71005F 5kg",price:"22,50 €/kg",sub:"= 112,50 €",hint:"Mengenrabatt"},
+  ],
+  desc:"Anti-Hologramm-Politur (71001AH): Poliert neuwertige und kratzfeste Lacke hologrammfrei in einem Arbeitsgang. Entfernt Schleifpunkte ab 2.500er Korn. OEM-Freigabe. | Finishpolitur (71001F): Maximaler Tiefenglanz, hologrammfrei, OEM-Freigabe. Letzter Schritt vor der Versiegelung.",
+  why:"Anti-Holo ist das One-Step-Produkt: korrigiert und glänzt gleichzeitig. Finishpolitur ist die Krönung – maximaler Glanz nach jedem Poliervorgang. Beide haben OEM-Freigabe.",
+  anwendung:["Anti-Holo: Mit orange/medium Pad, Exzenter bevorzugt","Finishpolitur: Mit Finishpad anthrazit, Exzenter","Rückstände mit 2-Seiten-Allrounder oder Turbo Polish abnehmen","Danach: Schnellversiegelung als Schutzschicht"],
+  crosssell:[{name:"Anti-Holo-Pad orange 558030AH",desc:"Passendes Pad"},{name:"Finishpad anthrazit 558030F",desc:"Für Finishpolitur"},{name:"2-Seiten-Allrounder 820203U",desc:"Rückstände"},{name:"Schnellversiegelung 71100SV",desc:"Abschluss"}],
+  merksatz:"Beide OEM-approved = kaufentscheidendes Argument bei Lackierbetrieben und Autohäusern. Qualität Made in Germany.",
+  objection:"Einwand 'Warum nicht nur Finishpolitur?': Anti-Holo kombiniert leichten Cut + Finish in einem Schritt. Finishpolitur ist reines Finish ohne Cut – für das perfekte Ergebnis nach der Anti-Holo.",
+ },
+ questions:[
+  {q:"Was macht die Anti-Holo-Politur 71001AH besonders?",opts:["Stärkster Cut im Sortiment","One-Step: kombiniert Cut und hologrammfreies Finish","Nur für Finisharbeiten","Für verwitterte Lacke mit Schleifgrad 9"],correct:1,explain:"71001AH = One-Step-Politur: korrigiert Lacke ab 2.500er Korn und erzeugt gleichzeitig Tiefenglanz, hologrammfrei."},
+  {q:"Finishpolitur 71001F hat Schleifgrad 1,5 und Glanzwert...",opts:["3,5","7,5","9","1"],correct:2,explain:"71001F: Schleifgrad 1,5 (kaum Abtrag), Glanzwert 9 (maximaler Glanz). Für perfektes Finish."},
+  {q:"Welches ist das teuerste Produkt pro kg?",opts:["Finishpolitur 71001F (24,50 €)","Schleifpaste 71001SP (23,50 €)","Anti-Holo-Politur 71001AH (26,50 €)","Alle gleich"],correct:2,explain:"71001AH = 26,50 €/kg – das teuerste, weil es One-Step Cut+Finish kombiniert und OEM-Freigabe hat."},
+ ]
+},
+{id:"2-3",title:"Schnellversiegelung 71100SV / 71010SV",type:"product",
+ svg:svgBottle("#065f46","#10b981","SV"),
+ product:{name:"ALCLEAR® Schnellversiegelung",artnr:"71100SV / 71010SV",tags:["Tiefenglanz","biologisch abbaubar","Wochen-Schutz","Lack & Kunststoff"],
+  prices:[{label:"1 Liter",price:"12,90 €/L",sub:"= 12,90 € gesamt",hint:"Gebrauchsfertig"},{label:"10 Liter",price:"9,80 €/L",sub:"= 98,00 € gesamt",hint:"B2B Gebinde"}],
+  desc:"Reinigt und versiegelt Lacke und Kunststoffe gleichzeitig. Erzeugt Hochglanz auf Fahrzeug und Interieur. Entfernt Staub und leichten Schmutz. Biologisch abbaubar und vollkommen ungiftig. Anwendung mit 2-Seiten-Allrounder.",
+  why:"Schnellversiegelung ist der letzte Schritt nach jeder Politur und nach jeder Wäsche. Sie gibt schnellen Schutz, Glanz und entfernt Politurreste. Kein Keramikersatz, aber einfach und effektiv.",
+  anwendung:["Auf Lack oder Kunststoff aufsprühen","Mit 2-Seiten-Allrounder 820203U verteilen und abwischen","Ideal nach Wäsche oder nach Politur als Schutzschicht","Hält mehrere Wochen"],
+  crosssell:[{name:"2-Seiten-Allrounder 820203UB",desc:"Laut Katalog empfohlen"},{name:"Finishpolitur 71001F",desc:"Vorschritt"},{name:"Turbo Polish 820388",desc:"Rückstände + letzter Glanz"}],
+  merksatz:"Positionierung: Kein Keramik-Ersatz. Aber schneller, einfacher Schutz nach jeder Wäsche. Günstiger im 10L-Gebinde – Jahresbedarfsrechnung zeigen.",
+  objection:"Einwand 'Hält doch nicht lang': Richtig. Aber: schnell, günstig, einfach auftragbar. Für Profi-Betriebe als regelmäßiger After-Care-Schritt nach jeder Aufbereitung.",
+ },
+ questions:[
+  {q:"Welches Tuch empfiehlt ALCLEAR zur Schnellversiegelung?",opts:["Fishskin-Tuch 830901","2-Seiten-Allrounder 820203U","Trockenwunder 820901","Industrial Allrounder A257341"],correct:1,explain:"Laut Katalog wird der 2-Seiten-Allrounder 820203U explizit zur Schnellversiegelung empfohlen."},
+  {q:"Wie lange hält die Schnellversiegelung?",opts:["1 Jahr","Mehrere Monate","Mehrere Wochen","Nur wenige Stunden"],correct:2,explain:"Schnellversiegelung = mehrere Wochen Schutz. Kein Langzeit-Schutz wie Keramik, aber schnell und einfach."},
+  {q:"Preis 71100SV vs 71010SV?",opts:["Gleich","71100SV = 12,90 €/L, 71010SV = 9,80 €/L (10L)","10L ist teurer","1L gibt es nicht"],correct:1,explain:"71100SV (1L) = 12,90 €/L. 71010SV (10L) = 9,80 €/L – deutliche Ersparnis im großen Gebinde."},
+ ]
+},
+]},
+{id:3,title:"Pads & Poliermaschinen",emoji:"⚙️",color:"#dc2626",
+parts:[
+{id:"3-0",title:"Pad-System & Farbcode",type:"intro",
+ svg:`<svg width="120" height="80" viewBox="0 0 120 80" xmlns="http://www.w3.org/2000/svg">
+   <ellipse cx="20" cy="55" rx="14" ry="7" fill="#37415188"/><ellipse cx="20" cy="48" rx="14" ry="18" fill="#9ca3af"/>
+   <ellipse cx="45" cy="55" rx="14" ry="7" fill="#92400e88"/><ellipse cx="45" cy="48" rx="14" ry="18" fill="#f97316"/>
+   <ellipse cx="70" cy="55" rx="14" ry="7" fill="#14532d88"/><ellipse cx="70" cy="48" rx="14" ry="18" fill="#22c55e"/>
+   <ellipse cx="95" cy="55" rx="14" ry="7" fill="#1e3a5f88"/><ellipse cx="95" cy="48" rx="14" ry="18" fill="#374151"/>
+   <text x="20" y="20" text-anchor="middle" fill="#9ca3af" font-size="8" font-weight="bold">HART</text>
+   <text x="45" y="20" text-anchor="middle" fill="#f97316" font-size="8" font-weight="bold">MITTEL</text>
+   <text x="70" y="20" text-anchor="middle" fill="#22c55e" font-size="8" font-weight="bold">MEDIUM</text>
+   <text x="95" y="20" text-anchor="middle" fill="#9ca3af" font-size="8" font-weight="bold">FINISH</text>
+ </svg>`,
+ content:[
+  {type:"h2",text:"Das Pad-System & Farbcode"},
+  {type:"p",text:"Pads verbinden Poliermaschine, Politur und Lack. Die Wahl des richtigen Pads ist entscheidend für Abtrag, Finish und Hologrammvermeidung. ALCLEAR hat ein klares Farbsystem."},
+  {type:"table",headers:["Farbe","Härtegrad","Abtrag","Typischer Einsatz"],rows:[
+   ["Grau / Weiß","hart","sehr hoch","starke Kratzer, Verwitterung, harte Lacke"],
+   ["Orange","mittelhart","hoch","Standardaufbereitung, mittlere Defekte"],
+   ["Grün / Gelb","medium","mittel","One-Step, neuwertige Lacke"],
+   ["Blau / Weiß","weich","gering","Finish, Versiegeln"],
+   ["Anthrazit","sehr weich / Finish","minimal","letzter Glanzschritt"],
+   ["Natur (Lammfell)","sehr hart","maximal","starke Verwitterung, OEM-Freigabe"],
+  ]},
+  {type:"highlight",text:"🎨 Farbfaustregel: Warme/helle Farben = mehr Cut. Dunkle/kühle Farben = Finish. Anthrazit = letzter Schritt."},
+  {type:"table",headers:["Padtyp","Struktur","Vorteil"],rows:[
+   ["Glatt","direkter Kontakt","mehr Cut, schnelleres Arbeiten"],
+   ["Gewaffelt","Waffelstruktur","weniger Hitze, weniger Hologramme"],
+   ["Lammfell","Naturfell","maximaler Cut, OEM-Freigabe"],
+  ]},
+  {type:"highlight",text:"⚠️ Waffeldesign vs. glatt: Gewaffelte Pads entwickeln weniger Hitze und sind hologrammärmer – für empfindliche Lacke bevorzugt."},
+ ],
+ questions:[
+  {q:"Welche Padfarbe bedeutet maximalen Cut?",opts:["Anthrazit","Blau","Grau/Weiß oder Lammfell (natur)","Grün"],correct:2,explain:"Grau/Weiß = harter Pad. Lammfell (natur) = maximaler Cut. Beide für starke Defekte."},
+  {q:"Was ist der Vorteil eines gewaffelten Pads?",opts:["Mehr Abtrag","Weniger Hitze und weniger Hologramme","Günstigerer Preis","Größere Fläche"],correct:1,explain:"Waffelstruktur = weniger Hitze, hologrammärmeres Arbeiten – für empfindliche Lacke."},
+  {q:"Anthrazit-Pads sind für...",opts:["Stärksten Cut","Felgenreinigung","Finisharbeiten – letzter Glanzschritt","Vorreinigung"],correct:2,explain:"Anthrazit = weichster Pad = Finish. Letzter Schritt vor der Versiegelung."},
+ ]
+},
+{id:"3-1",title:"Fire-Pads & Schleifpads (Preise)",type:"product",
+ svg:svgPad("#f97316","FIRE PAD"),
+ product:{name:"ALCLEAR Fire-Pads® & Schleifpads",artnr:"5095FPH/O/G/B · 558030H/M",tags:["Staffelpreis","4 Härtegrade","offenzellig","hitzeresistent"],
+  prices:[
+   {label:"Ø 95mm ab 10 Stück",price:"3,90 €",sub:"ab 25: 3,75 € · ab 50: 3,60 €",hint:"Alle Härtegrade"},
+   {label:"Ø 145mm ab 10 Stück",price:"6,00 €",sub:"ab 25: 5,85 € · ab 50: 5,70 €",hint:"Alle Härtegrade"},
+   {label:"Ø 163mm ab 10 Stück",price:"6,80 €",sub:"ab 25: 6,65 € · ab 50: 6,50 €",hint:"Alle Härtegrade"},
+   {label:"Schleifpad hart Ø 80mm",price:"3,10 €",sub:"ab 25: 2,95 € · ab 50: 2,75 €",hint:"558030H"},
+  ],
+  desc:"ALCLEAR Fire-Pads in 4 Härtegraden: Hart (grau), Mittelhart (orange), Medium (grün), Mittel-Soft (blau). Konische Form mit Innenloch für bessere Kühlung. Verbesserte Velour-Kante und abgeschrägte Oberkante für präzise Führung und lange Standzeit.",
+  why:"Fire-Pads sind die Hauptpads für maschinelles Polieren. Die konische Form und das Innenloch verbessern Wärmeableitung deutlich – das reduziert Hologrammrisiko und verlängert Padlebensdauer.",
+  anwendung:["Passenden Härtegrad nach Lackzustand wählen","Auf Stützteller montieren (Klett)","Politur auf Pad auftragen (nicht direkt auf Lack)","Maschine mit niedrigem Speed starten – steigern"],
+  crosssell:[{name:"Stützteller 60123F/SW/S",desc:"Verbindung Maschine/Pad"},{name:"Schleifpaste 71001SP",desc:"Für harte Pads"},{name:"Anti-Holo-Politur 71001AH",desc:"Für mittlere Pads"}],
+  merksatz:"Staffelpreis-Argument: Ab 50 Stück Ø 95mm = 3,60 € statt 3,90 €. Bei 100 Pads/Jahr: Ersparnis 30 €. Jahresbedarfsrechnung machen!",
+  objection:"Einwand 'Zu teuer vs. günstige Pads?': Standzeit, Ergebnis und Wärmeableitung sind bei Fire-Pads besser. Kosten pro Aufbereitung rechnen.",
+ },
+ questions:[
+  {q:"Fire-Pad Ø 95mm kostet ab 50 Stück...",opts:["3,90 €","3,75 €","3,60 €","6,80 €"],correct:2,explain:"Staffelpreis: ab 10 = 3,90 €, ab 25 = 3,75 €, ab 50 = 3,60 € pro Stück."},
+  {q:"Was ist der Vorteil der konischen Form mit Innenloch bei Fire-Pads?",opts:["Bessere Optik","Verbesserte Kühlung und Wärmeableitung","Mehr Abtrag","Günstiger in der Produktion"],correct:1,explain:"Konische Form + Innenloch = bessere Kühlung → weniger Hitze → weniger Hologramme, längere Standzeit."},
+  {q:"Welcher Fire-Pad ist für standard Defektkorrektur (nicht maximal, nicht Finish)?",opts:["Hart (grau)","Mittelhart (orange) oder Medium (grün)","Lammfell","Anthrazit Finishpad"],correct:1,explain:"Mittelhart (orange) oder Medium (grün) = guter Startpunkt für Standardaufbereitung."},
+ ]
+},
+{id:"3-2",title:"RUPES-Pads & Stützteller",type:"product",
+ svg:svgPad("#6366f1","RUPES"),
+ product:{name:"ALCLEAR® Pads für RUPES® & Stützteller",artnr:"5045H-50163B · 60123F/SW/S/R",tags:["RUPES-kompatibel","5 Härtestufen","M14-Gewinde","Staffelpreis"],
+  prices:[
+   {label:"RUPES Pad Ø 45mm ab 10",price:"2,65 €",sub:"ab 25: 2,50 € · ab 50: 2,40 €",hint:"Alle Härtegrade"},
+   {label:"RUPES Pad Ø 95mm ab 10",price:"3,90 €",sub:"ab 25: 3,75 € · ab 50: 3,60 €",hint:"Alle Härtegrade"},
+   {label:"Stützteller fest Ø 75mm",price:"14,90 €",sub:"Einzelpreis",hint:"6075F"},
+   {label:"Stützteller fest Ø 123mm",price:"19,80 €",sub:"Einzelpreis",hint:"60123F"},
+   {label:"Sandwich Ø 123mm",price:"20,50 €",sub:"Einzelpreis",hint:"60123SW"},
+   {label:"Exzenter-Teller Ø 123mm",price:"26,50 €",sub:"Einzelpreis",hint:"60123R"},
+  ],
+  desc:"RUPES®-kompatible Pads in 5 Härtestufen (grau=hart, grün=mittelhart, gelb=medium, weiß=weich, blau=mittel). Konische Form für RUPES Bigfoot. Stützteller: Fest, Sandwich (3 Schichten), Soft und Spezial für Exzenter.",
+  why:"RUPES ist ein führendes System für professionelle Lackaufbereitung. ALCLEAR-Pads sind exakt darauf abgestimmt. Stützteller verbinden Maschine und Pad – die Qualität des Tellers beeinflusst das Ergebnis.",
+  anwendung:["Padgröße = etwas kleiner als Stützteller wählen","Maßangabe RUPES: Polierdurchmesser/Veloursdurchmesser × Höhe","Sandwich-Teller für Premium-Arbeit","Exzenter-Spezial-Teller für RUPES Bigfoot Mark II"],
+  crosssell:[{name:"Anti-Holo-Pad orange",desc:"Hologrammfreies Polieren"},{name:"Finishpad anthrazit",desc:"Letzter Glanzschritt"},{name:"FLEX XFE 7-15",desc:"Exzenter-Maschine"}],
+  merksatz:"Stützteller-Tipp: Sandwich-Teller (fest-soft-fest) = mehr Kontrolle, weniger Vibrationen → Premium-Ergebnis.",
+  objection:"Einwand 'Reicht ein normaler Teller?': Für Standardarbeit ja. Für hologrammarmes Finish → Soft- oder Sandwich-Teller deutlich besser.",
+ },
+ questions:[
+  {q:"RUPES-Pad-Maßangabe bedeutet z.B. Ø 95/80×25mm – was ist 80mm?",opts:["Gesamtdurchmesser","Veloursdurchmesser (Klett-Rückseite)","Höhe des Pads","Padgewicht"],correct:1,explain:"Polierdurchmesser/Veloursdurchmesser × Höhe. 95 = Polierfläche, 80 = Klett-Rückseite (Velour), 25 = Höhe."},
+  {q:"Wofür ist der Sandwich-Stützteller (60123SW) besonders gut?",opts:["Standard-Cut","Felgenreinigung","Premium-Polierarbeit mit weniger Vibrationen","Nur für RUPES"],correct:2,explain:"Sandwich-Teller (3 Schichten: fest-soft-fest) = weniger Vibrationen, bessere Kontrolle, Premium-Ergebnis."},
+  {q:"Stützteller-Spezial für Exzenter (60123R) kostet...",opts:["14,90 €","19,80 €","20,50 €","26,50 €"],correct:3,explain:"60123R (Ø 123mm, für RUPES Bigfoot) = 26,50 € Einzelpreis – teuerster Stützteller wegen Spezialaufbau."},
+ ]
+},
+{id:"3-3",title:"Poliermaschinen FLEX",type:"product",
+ svg:svgMaschine("#dc2626","XFE 7-15"),
+ product:{name:"FLEX Poliermaschinen",artnr:"XFE 7-15 · PE 14-2 · XFE15 · PE150",tags:["Rotation","Exzenter","M14-Gewinde","1.400W"],
+  prices:[
+   {label:"FLEX XFE 7-15 150",price:"429,00 €",sub:"Exzenter 15mm Hub, freilaufend",hint:"Hologrammfreies Finish"},
+   {label:"FLEX XFE 15 150 18.0-EC",price:"459,00 €",sub:"Akku-Exzenter 15mm",hint:"Kabellos"},
+   {label:"FLEX PE 14-2 150 POLISHFLEX",price:"459,00 €",sub:"Rotation 1.400W, M14",hint:"Starker Cut"},
+   {label:"FLEX PE 150 18.0-EC C",price:"459,00 €",sub:"Akku-Rotation, bürstenlos",hint:"Mobile Power"},
+  ],
+  desc:"FLEX XFE 7-15: Exzenter mit 15mm Hub, freilaufend → hologrammfreies Finish, temperaturschonend. FLEX PE 14-2: Rotationspolierer 1.400W → starker Cut. Beide mit M14-Gewinde für Standard-Stützteller.",
+  why:"Rotation = Power und Cut aber höheres Risiko. Exzenter = Kontrolliert, sicherer, hologrammfreier. Für Anfänger und Finish: immer Exzenter. Für erfahrene Profis bei starken Defekten: Rotation.",
+  anwendung:["Rotation: für starken Cut, erfahrene Anwender","Exzenter 15mm (XFE 7-15): für hologrammfreies Finish","Hub = Bewegungsweite: 15mm = größerer Bereich pro Umdrehung","M14-Gewinde: passt auf Standard-Stützteller"],
+  crosssell:[{name:"Stützteller 60123F/SW",desc:"Passendes Zubehör"},{name:"Fire-Pads / RUPES-Pads",desc:"Je nach Aufgabe"},{name:"Schleifpaste 71001SP",desc:"Für Rotation + hartem Pad"}],
+  merksatz:"Kaufentscheidung: XFE 7-15 (429€) = günstigste Exzenter-Option für hologrammfreies Finish. Ideal für Einsteiger und Finish-orientierte Betriebe.",
+  objection:"Einwand 'Rotation ist doch stärker?': Ja – aber auch mehr Hologrammrisiko und Hitze. Exzenter ist für die meisten Anwendungen die sicherere Wahl.",
+ },
+ questions:[
+  {q:"Welche Maschine ist für hologrammfreies Finish am besten?",opts:["FLEX PE 14-2 (Rotation 1.400W)","FLEX XFE 7-15 150 (Exzenter 15mm, freilaufend)","Beide gleich","Kommt nur auf den Pad an"],correct:1,explain:"FLEX XFE 7-15 = freilaufender Exzenter 15mm Hub. Sehr ruhig, geringe Hitze, hologrammfreies Finish."},
+  {q:"Was bedeutet '15mm Hub' bei der XFE 7-15?",opts:["Motorleistung","Padgröße","Bewegungsweite der Exzenterbewegung","Gewicht der Maschine"],correct:2,explain:"Hub = Bewegungsweite der Exzenterbewegung. 15mm = größerer Bereich pro Umdrehung = effektiveres Polieren."},
+  {q:"Welche FLEX-Maschine ist die günstigste?",opts:["FLEX PE 14-2 (459 €)","FLEX XFE 7-15 (429 €)","FLEX PE 150 (459 €)","FLEX XFE15 (459 €)"],correct:1,explain:"FLEX XFE 7-15 150 = 429 €, alle anderen = 459 €. Günstigste Option für hologrammfreies Finish."},
+ ]
+},
+]},
+{id:4,title:"Tücher & Textilien",emoji:"🧴",color:"#059669",
+parts:[
+{id:"4-0",title:"Grammatur & Kantenarten verstehen",type:"intro",
+ svg:`<svg width="100" height="100" viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg"><circle cx="50" cy="50" r="45" fill="rgba(5,150,105,0.15)" stroke="#059669" stroke-width="2"/><text x="50" y="58" text-anchor="middle" font-size="36" font-family="Arial">🧴</text></svg>`,
+ content:[
+  {type:"h2",text:"Grammatur & Kantenarten"},
+  {type:"p",text:"Grammatur (g/m²) ist das Gewicht des Tuchs pro Quadratmeter. Höhere Grammatur = dichter, schwerer, meist saugstärker oder flauschiger. Das ist der wichtigste Vergleichswert bei Tüchern."},
+  {type:"table",headers:["Grammatur","Tuchart","Beispiel-Produkt"],rows:[
+   ["200 g/m²","leicht, fein für Glas","Glaspolish 820051U"],
+   ["280 g/m²","Waffelstruktur, Industrie","High-Performance Cloth 8215810y"],
+   ["340 g/m²","Waffelstruktur, Allround","Waffelstick 820227"],
+   ["380 g/m²","Industrie-Standard","Industrial Allrounder A257341"],
+   ["390 g/m²","saugstark, Trocknen","Trockenwunder 820901"],
+   ["440 g/m²","flauschig, 2 Seiten","2-Seiten-Allrounder 820203U"],
+   ["600 g/m²","High-End Flausch","High-Speed 822203TP"],
+   ["1.100 g/m²","Twist-Faser, Premium","Twist Trockentuch 44TW6"],
+   ["1.300 g/m²","Flagship, extrem flauschig","Turbo Polish 820388"],
+  ]},
+  {type:"highlight",text:"🏆 Turbo Polish (820388) = 1.300 g/m² = das schwerste, flauschigste Tuch im gesamten ALCLEAR-Sortiment!"},
+  {type:"table",headers:["Kantenart","Beschreibung","Lackschonung"],rows:[
+   ["Ultraschallkante","Verschweißt, keine harte Naht","★★★★★ Schonendste"],
+   ["Zick-Zack-Schnitt","Ohne Kettelfaden","★★★★"],
+   ["Satinkante","Weicher Satinstoff","★★★★"],
+   ["Umkettelung","Klassisch genäht","★★★"],
+  ]},
+ ],
+ questions:[
+  {q:"Welches ALCLEAR-Tuch hat die höchste Grammatur (1.300 g/m²)?",opts:["High-Speed 822203TP (600 g/m²)","Trockenwunder 820901 (390 g/m²)","Turbo Polish 820388 (1.300 g/m²)","Twist Trockentuch 44TW6 (1.100 g/m²)"],correct:2,explain:"Turbo Polish 820388 = 1.300 g/m² = Flagship-Tuch, schwerstes und flauschigtes im Sortiment."},
+  {q:"Welche Kantenart ist am lackschonensten?",opts:["Umkettelung","Satinkante","Zick-Zack-Schnitt","Ultraschallkante"],correct:3,explain:"Ultraschallkante = verschweißt, keine harte Naht, kein Risiko von Mikrokratzern. Schonendste Option."},
+  {q:"Was bedeutet hohe Grammatur?",opts:["Tuch ist billiger","Tuch ist leichter und dünner","Tuch ist dichter, schwerer, meist saugstärker","Tuch ist breiter"],correct:2,explain:"Grammatur = g/m². Je höher, desto dichter und meist saugstärker oder flauschiger."},
+ ]
+},
+{id:"4-1",title:"Trockentücher: Trockenwunder, Twist, Turbo",type:"product",
+ svg:svgTuch("#0891b2","Trocken"),
+ product:{name:"Trockentücher: Trockenwunder · Twist · Turbo Polish",artnr:"820901 · 44TW6/8 · 820388",tags:["saugstark","silikonfrei","Lack · Scheiben · Chrom"],
+  prices:[
+   {label:"Trockenwunder 820901 60×40cm",price:"4,20 €",sub:"ab 50: 4,10 € · ab 100: 3,95 €",hint:"390 g/m²"},
+   {label:"Trockenwunder 820901M 80×55cm",price:"6,45 €",sub:"ab 50: 6,30 € · ab 100: 6,20 €",hint:"390 g/m²"},
+   {label:"Twist 44TW6 40×60cm",price:"5,10 €",sub:"ab 50: 4,75 € · ab 100: 4,45 €",hint:"1.100 g/m²"},
+   {label:"Twist 44TW8 80×55cm",price:"7,30 €",sub:"ab 50: 6,95 € · ab 100: 6,60 €",hint:"1.100 g/m²"},
+   {label:"Turbo Polish 820388 40×40cm",price:"7,10 €",sub:"ab 50: 6,90 € · ab 100: 6,60 €",hint:"1.300 g/m²"},
+  ],
+  desc:"Trockenwunder (820901): 390 g/m², silikonfrei, zieht Wasser wie ein Magnet. Trocknet Lack, Scheiben, Chrom ohne Streifen. | Twist Trockentuch (44TW6/8): 1.100 g/m², Twist-Faser für extreme Saugkraft. | Turbo Polish (820388): 1.300 g/m² Flaggschiff, Satinkante, für Politurrückstände und Finish.",
+  why:"Trockentücher sind Verbrauchsprodukte mit hohem Wiederkaufspotenzial. Jeder Aufbereiter braucht sie täglich. Cross-Sell mit Autoshampoo und Waschhandschuh.",
+  anwendung:["Trockenwunder: Leicht anfeuchten, ausschütteln, auf nasses Fahrzeug legen – Wasser wird aufgesogen","Twist: Gleich, aber noch saugstärker durch Twist-Faser","Turbo Polish: Politurrückstände abnehmen, letzter Glanz"],
+  crosssell:[{name:"Autoshampoo 721AS",desc:"Wäsche-Bundle"},{name:"Waschhandschuh 950013WH",desc:"Wäsche-Bundle"},{name:"Schnellversiegelung 71100SV",desc:"Abschluss"}],
+  merksatz:"Turbo Polish 820388 ist das teuerste Tuch (7,10 € ab 25) – aber auch das hochwertigste. Ideal als Einstieg in Premium-Gespräche.",
+  objection:"Einwand 'Normales Tuch reicht': Rechne Kosten pro Trocknung. Mikrofaser vs. Ledertuch = Mikrofaser schonender, saugstärker, lang haltbarer.",
+ },
+ questions:[
+  {q:"Das Trockenwunder 820901 hat welche Grammatur?",opts:["1.300 g/m²","1.100 g/m²","600 g/m²","390 g/m²"],correct:3,explain:"Trockenwunder 820901 = 390 g/m². Turbo Polish = 1.300 g/m². Twist = 1.100 g/m²."},
+  {q:"Preis Turbo Polish 820388 (40×40cm) ab 25 Stück?",opts:["4,20 €","5,10 €","7,10 €","4,70 €"],correct:2,explain:"Turbo Polish 820388 = 7,10 € ab 25 Stück – teuerstes Tuch im Sortiment."},
+  {q:"Wofür wird das Turbo Polish 820388 hauptsächlich eingesetzt?",opts:["Glasreinigung","Felgenreinigung","Politurrückstände abnehmen und letzter Glanz auf Lack","Vorwäsche"],correct:2,explain:"Turbo Polish = Flaggschiff für Politurrückstände und letzten Glanzschritt. 1.300 g/m², Satinkante."},
+ ]
+},
+{id:"4-2",title:"Poliertücher: Allrounder & Glastücher",type:"product",
+ svg:svgTuch("#6366f1","Allrounder"),
+ product:{name:"2-Seiten-Allrounder · Waffelstick · Glaspolish · Fishskin",artnr:"820203U · 820227 · 820051U · 830901",tags:["Ultraschallkante","440 g/m²","streifenfrei","Glas"],
+  prices:[
+   {label:"2-Seiten-Allrounder ab 25",price:"4,00 €",sub:"ab 50: 3,80 € · ab 100: 3,65 €",hint:"820203UB/UW/UG · 440 g/m²"},
+   {label:"Waffelstick ab 25",price:"2,95 €",sub:"ab 50: 2,80 € · ab 100: 2,65 €",hint:"820227/B/A · 340 g/m²"},
+   {label:"Glaspolish 40×40cm ab 25",price:"2,70 €",sub:"ab 50: 2,50 € · ab 100: 2,30 €",hint:"820051U · 200 g/m²"},
+   {label:"Glaspolish 70×50cm ab 25",price:"4,50 €",sub:"ab 50: 4,35 € · ab 100: 4,10 €",hint:"820051UM · 200 g/m²"},
+   {label:"Fishskin-Tuch ab 25",price:"3,95 €",sub:"ab 50: 3,75 € · ab 100: 3,55 €",hint:"830901 · 320 g/m²"},
+   {label:"High-Speed 822203TP ab 25",price:"4,70 €",sub:"ab 50: 4,50 € · ab 100: 4,30 €",hint:"600 g/m²"},
+  ],
+  desc:"2-Seiten-Allrounder (820203U): 440 g/m², Ultraschallkante, 2 verschiedene Seiten – für Lack, Cockpit, Finish. | Waffelstick (820227): 340 g/m², ohne Umkettelung, für sensible Lacke. | Glaspolish: 200 g/m², Zick-Zack-Schnitt, streifenfreies Glas. | Fishskin: 320 g/m², spezielle Struktur für hartnäckige Scheibenverschmutzungen.",
+  why:"Der 2-Seiten-Allrounder ist das meistverkaufte Tuch für Lack und Cockpit. Die Ultraschallkante eliminiert das Risiko von Mikrokratzern durch harte Nähte.",
+  anwendung:["2-Seiten-Allrounder: eine Seite flauschig (Politur abnehmen), andere Seite kürzer (streifenfrei)","Glaspolish: trocken oder leicht feucht für streifenfreies Glas","Fishskin: speziell bei hartnäckigen Scheibenverschmutzungen"],
+  crosssell:[{name:"Schnellversiegelung 71100SV",desc:"Empfohlen mit 2-Seiten-Allrounder"},{name:"Glasreiniger 721GR",desc:"Mit Glaspolish"},{name:"Innenreiniger 721IR",desc:"Allrounder für Cockpit"}],
+  merksatz:"2-Seiten-Allrounder + Schnellversiegelung = das von ALCLEAR empfohlene Duo. Immer zusammen verkaufen!",
+  objection:"Einwand '4 € ist viel für ein Tuch?': Profi-Qualität, Ultraschallkante, lange Standzeit. Kosten pro Anwendung rechnen – günstiger als ständig neue kaufen.",
+ },
+ questions:[
+  {q:"Welches Tuch empfiehlt ALCLEAR speziell zur Schnellversiegelung?",opts:["Trockenwunder 820901","Fishskin-Tuch 830901","2-Seiten-Allrounder 820203U","Industrial Allrounder A257341"],correct:2,explain:"Laut Katalog: 2-Seiten-Allrounder 820203U wird explizit zur Schnellversiegelung empfohlen."},
+  {q:"Glaspolish 820051U hat welche Grammatur?",opts:["390 g/m²","440 g/m²","200 g/m²","1.300 g/m²"],correct:2,explain:"Glaspolish = 200 g/m² – leicht und fein für streifenfreie Glasreinigung."},
+  {q:"Preis 2-Seiten-Allrounder ab 100 Stück?",opts:["4,00 €","3,80 €","3,65 €","2,95 €"],correct:2,explain:"2-Seiten-Allrounder: ab 25 = 4,00 €, ab 50 = 3,80 €, ab 100 = 3,65 € pro Stück."},
+ ]
+},
+]},
+{id:5,title:"Sales & Praxis",emoji:"💼",color:"#d97706",
+parts:[
+{id:"5-0",title:"Sales-Grundlagen & Fachbegriffe",type:"intro",
+ svg:`<svg width="100" height="100" viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg"><circle cx="50" cy="50" r="45" fill="rgba(217,119,6,0.15)" stroke="#d97706" stroke-width="2"/><text x="50" y="58" text-anchor="middle" font-size="36" font-family="Arial">💼</text></svg>`,
+ content:[
+  {type:"h2",text:"Sales-Grundlagen & Fachbegriffe"},
+  {type:"highlight",text:"🔑 DER MERKSATZ: Nicht Produktdaten runterbeten. Immer: Problem → Produkt → Ergebnis → Cross-Sell."},
+  {type:"table",headers:["Fachbegriff","Bedeutung","Sales-Relevanz"],rows:[
+   ["Cut / Abtrag","Wie stark Politur/Pad Lack abträgt","Je mehr Defekt, desto mehr Cut nötig"],
+   ["Hologramm","Polierschlieren durch falsche Technik","Profi muss hologrammfrei arbeiten"],
+   ["Swirls","Mikrokratzer durch Waschanlage","Häufiges Kundenproblem"],
+   ["OEM-approved","Freigabe durch Fahrzeughersteller","Starkes B2B-Argument"],
+   ["pH-neutral","Nicht sauer, nicht alkalisch","Schonend für empfindliche Flächen"],
+   ["Silikonfrei","Kein Silikon enthalten","Pflicht in Lackierbetrieben"],
+   ["Grammatur","Gewicht Tuch pro m²","Qualitätsvergleich bei Tüchern"],
+   ["Konzentrat","Muss verdünnt werden","B2B günstiger – Jahresbedarfsrechnung"],
+   ["Private Label","Unter Kundenmarke produziert","B2B-Wachstumsfeld ALCLEAR"],
+   ["Staffelpreis","Preis sinkt ab Mengenschwelle","Ab 25/50/100 – immer Jahresbedarf rechnen"],
+  ]},
+  {type:"p",text:"Lieferbedingungen: Frei Haus Deutschland. Mindestauftragswert netto 300 €. Zahlungsbedingungen: Vorkasse abzgl. 2% Skonto. Lieferzeit: in der Regel 1–2 Tage."},
+ ],
+ questions:[
+  {q:"Was ist der ALCLEAR-Merksatz für Sales?",opts:["Alle Artikelnummern kennen","Problem → Produkt → Ergebnis → Cross-Sell","Günstigsten Preis anbieten","Technische Datenblätter vorlegen"],correct:1,explain:"Der Merksatz: Problem → Produkt → Ergebnis → Cross-Sell. Nie Daten runterbeten – immer Kundenproblem lösen."},
+  {q:"Ab welchem Mindestauftragswert liefert ALCLEAR frei Haus?",opts:["100 € netto","200 € netto","300 € netto","500 € netto"],correct:2,explain:"Laut Preisliste: Mindestauftragswert netto 300 €, darunter fallen Versandkosten an."},
+  {q:"Was bedeutet 'Staffelpreis'?",opts:["Preis steigt mit Menge","Preis sinkt ab Mengenschwellen (25/50/100 Stück)","Alle Mengen gleicher Preis","Jahrespreis"],correct:1,explain:"Staffelpreis = günstiger ab bestimmten Mengen. ALCLEAR: meist ab 25, 50 oder 100 Stück."},
+ ]
+},
+{id:"5-1",title:"Einwände & Cross-Selling",type:"intro",
+ svg:`<svg width="100" height="100" viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg"><circle cx="50" cy="50" r="45" fill="rgba(217,119,6,0.12)" stroke="#d97706" stroke-width="2"/><text x="50" y="42" text-anchor="middle" font-size="22" font-family="Arial">💡</text><text x="50" y="65" text-anchor="middle" font-size="13" fill="#d97706" font-weight="bold" font-family="Arial">EINWÄNDE</text></svg>`,
+ content:[
+  {type:"h2",text:"Einwände meistern & Cross-Selling"},
+  {type:"table",headers:["Einwand","Beste Antwort"],rows:[
+   ["'Felgenreiniger haben wir schon'","Farbindikator & Materialschonung machen den Unterschied – Demo anbieten!"],
+   ["'Warum so teuer für ein Tuch?'","Kosten pro Anwendung rechnen. Ultraschallkante + Standzeit = günstiger auf Dauer."],
+   ["'Reicht eine Politur nicht?'","Für Profi-Ergebnis: Cut → Finish. One-Step ist Kompromiss – je nach Anforderung."],
+   ["'Alkalisch zu aggressiv?'","Profi-Anwendung: Anleitung + Vortest. Für empfindliche Flächen pH-neutralen nehmen."],
+   ["'Schnellversiegelung hält nicht lang'","Richtig – kein Keramikersatz. Aber schneller Schutz + Glanz nach jeder Wäsche."],
+   ["'Preisliste zu unübersichtlich'","Ich helfe: Jahresbedarf schätzen + Staffelpreise ausrechnen – das rechnet sich!"],
+  ]},
+  {type:"highlight",text:"🎯 Top Cross-Sells: Felgenreiniger → Felgenhandschuh. Autoshampoo → Waschhandschuh + Trockenwunder. Politur → Pad + Finish-Tuch. Innenreiniger → Druckpumpzerstäuber."},
+  {type:"table",headers:["Produkt","Cross-Sell 1","Cross-Sell 2"],rows:[
+   ["Felgenreiniger 721FR","Felgenhandschuh 950013B","Druckpumpzerstäuber DPZ15"],
+   ["Autoshampoo 721AS","Waschhandschuh 950013WH","Trockenwunder 820901"],
+   ["Finishpolitur 71001F","Finishpad anthrazit 558030F","Turbo Polish 820388"],
+   ["Innenreiniger 721IR","Allrounder-Tücher","Druckpumpzerstäuber DPZ15"],
+   ["Schnellversiegelung 71100SV","2-Seiten-Allrounder 820203U","Finishpolitur 71001F"],
+   ["Vorreiniger 722VR","Snow Foam 721SF","Insektenschwamm 6080FS"],
+  ]},
+ ],
+ questions:[
+  {q:"Bestes Cross-Sell zu Autoshampoo 721AS?",opts:["Schleifpaste + Finishpad","Waschhandschuh 950013WH + Trockenwunder 820901","Felgenreiniger + Motorpflege","Glasreiniger + Fenstertuch"],correct:1,explain:"Das klassische Wäsche-Bundle: Autoshampoo + Waschhandschuh (12-fache Wasseraufnahme) + Trockenwunder."},
+  {q:"Kunde sagt 'Das Tuch ist zu teuer'. Bestes Argument?",opts:["Rabatt anbieten","Kosten pro Anwendung und Standzeit rechnen – Profi-Qualität lohnt sich langfristig","Günstigeres Produkt zeigen","Schweigen"],correct:1,explain:"Kosten pro Anwendung: Günstige Tücher halten weniger lang. Profi-Qualität ist auf Dauer wirtschaftlicher."},
+  {q:"Cross-Sell zu Schnellversiegelung 71100SV?",opts:["Schleifpaste 71001SP","2-Seiten-Allrounder 820203U (laut Katalog empfohlen)","Felgenhandschuh 950013B","Vorreiniger 722VR"],correct:1,explain:"ALCLEAR empfiehlt explizit den 2-Seiten-Allrounder 820203U zur Schnellversiegelung."},
+  {q:"Einwand: 'Schnellversiegelung hält nicht lang.' Was antwortest du?",opts:["'Doch, sie hält 2 Jahre'","'Sie ist kein Keramikersatz – aber schneller Schutz und Glanz nach jeder Wäsche'","'Dann empfehle ich was anderes'","'Das stimmt, sorry'"],correct:1,explain:"Positionierung ist entscheidend: kein Keramikersatz, aber schnell, einfach, günstig als regelmäßiger After-Care."},
+ ]
+},
+]},
+];
+
+// BIG TEST
+const BIGTEST_QS=[
+ {q:"Was bedeutet '722' in der Artikelnummer?",opts:["1L gebrauchsfertig","Großgebinde/Konzentrat","Premium-Linie","Automotive-Serie"],correct:1,chapter:1},
+ {q:"Preis Insektenentferner 721IE (1L)?",opts:["3,75 €/L","4,65 €/L","5,15 €/L","6,50 €/L"],correct:2,chapter:1},
+ {q:"Felgenreiniger 721FR ist...",opts:["hochalkalisch","pH-neutral mit Farbindikator","lösemittelbasiert","säurehaltig"],correct:1,chapter:1},
+ {q:"Was kostet Felgenreiniger Plus 721FRP (1L)?",opts:["7,90 €/L","6,50 €/L","5,15 €/L","4,80 €/L"],correct:1,chapter:1},
+ {q:"Autoshampoo 721AS: 20L Kanister kostet...",opts:["5,90 €/L","4,80 €/L","3,75 €/L","6,50 €/L"],correct:1,chapter:1},
+ {q:"Glasreiniger 722GR (20L Kanister) kostet nur...",opts:["4,10 €/L","3,00 €/L","2,30 €/L","5,15 €/L"],correct:2,chapter:1},
+ {q:"Richtiger Polier-Prozess bei stark verwittertem Lack?",opts:["Finishpolitur → Versiegelung","Schleifpaste → Anti-Holo → Finishpolitur → Versiegelung","Nur Schnellversiegelung","Vorreiniger → Versiegelung"],correct:1,chapter:2},
+ {q:"Schleifpaste 71001SP: Schleifgrad?",opts:["1,5","3,5","7,5","9"],correct:3,chapter:2},
+ {q:"Finishpolitur 71001F Glanzwert?",opts:["3,5","7,5","9","1"],correct:2,chapter:2},
+ {q:"Preis Anti-Holo-Politur 71001AH (1kg)?",opts:["23,50 €/kg","24,50 €/kg","26,50 €/kg","21,50 €/kg"],correct:2,chapter:2},
+ {q:"Schnellversiegelung 71010SV (10L) kostet...",opts:["12,90 €/L","9,80 €/L","6,80 €/L","5,20 €/L"],correct:1,chapter:2},
+ {q:"Was bedeutet 'OEM-approved'?",opts:["Günstig","Für Fahrzeughersteller freigegeben","Ohne Chemie","Nur für Profis"],correct:1,chapter:2},
+ {q:"Welche Padfarbe = maximaler Cut?",opts:["Anthrazit","Blau","Orange","Grau/Weiß oder Lammfell"],correct:3,chapter:3},
+ {q:"Vorteil gewaffeltes Pad?",opts:["Mehr Abtrag","Weniger Hitze + weniger Hologramme","Günstiger","Größere Fläche"],correct:1,chapter:3},
+ {q:"Fire-Pad Ø 95mm, ab 50 Stück?",opts:["3,90 €","3,75 €","3,60 €","6,80 €"],correct:2,chapter:3},
+ {q:"FLEX XFE 7-15 150 ist...",opts:["Rotationspolierer 1.400W","Exzenter 15mm freilaufend","Exzenter 8mm Zwangsantrieb","Akku-Rotation"],correct:1,chapter:3},
+ {q:"Welche FLEX-Maschine ist die günstigste?",opts:["PE 14-2 (459€)","XFE 7-15 (429€)","PE 150 (459€)","XFE15 (459€)"],correct:1,chapter:3},
+ {q:"Sandwich-Stützteller 60123SW hat...",opts:["1 Schaumschicht","2 Schichten","3 Schichten (fest-soft-fest)","Keine Schaumschicht"],correct:2,chapter:3},
+ {q:"Turbo Polish 820388 hat welche Grammatur?",opts:["390 g/m²","600 g/m²","1.100 g/m²","1.300 g/m²"],correct:3,chapter:4},
+ {q:"Welche Kantenart ist am lackschonensten?",opts:["Umkettelung","Satinkante","Zick-Zack","Ultraschallkante"],correct:3,chapter:4},
+ {q:"2-Seiten-Allrounder 820203U ab 100 Stück?",opts:["4,00 €","3,80 €","3,65 €","2,95 €"],correct:2,chapter:4},
+ {q:"Trockenwunder 820901 (60×40cm) ab 25 Stück?",opts:["4,20 €","5,10 €","7,10 €","3,95 €"],correct:0,chapter:4},
+ {q:"Glaspolish 820051U hat welche Grammatur?",opts:["440 g/m²","390 g/m²","200 g/m²","1.300 g/m²"],correct:2,chapter:4},
+ {q:"Fishskin-Tuch 830901 ab 25 Stück?",opts:["2,70 €","3,65 €","3,95 €","4,50 €"],correct:2,chapter:4},
+ {q:"Was ist der ALCLEAR Sales-Merksatz?",opts:["Alle Artikelnummern kennen","Problem → Produkt → Ergebnis → Cross-Sell","Günstigsten Preis","Technische Datenblätter"],correct:1,chapter:5},
+ {q:"ALCLEAR Mindestauftragswert für Gratislieferung?",opts:["100 € netto","200 € netto","300 € netto","500 € netto"],correct:2,chapter:5},
+ {q:"Cross-Sell zu Felgenreiniger 721FR?",opts:["Turbo Polish 820388","Finishpad anthrazit","Felgenhandschuh 950013B","Schleifpaste 71001SP"],correct:2,chapter:5},
+ {q:"Cross-Sell: ALCLEAR empfiehlt zur Schnellversiegelung...",opts:["Fishskin-Tuch 830901","Trockenwunder 820901","2-Seiten-Allrounder 820203U","Industrial Allrounder A257341"],correct:2,chapter:5},
+ {q:"Einwand 'Schnellversiegelung hält nicht lang' – beste Antwort?",opts:["'Doch, 2 Jahre'","Kein Keramikersatz, aber schneller Schutz + Glanz nach jeder Wäsche","'Tut mir leid'","Rabatt anbieten"],correct:1,chapter:5},
+ {q:"Vorreiniger 722VR: Preis pro Liter?",opts:["5,15 €/L","4,65 €/L","3,75 €/L","6,80 €/L"],correct:2,chapter:5},
+];
+
+// ===== APP STATE =====
+let S={mode:"dark",cp:{},xp:0,qa:{},btDone:false,btScore:0,btWrong:[]};
+function loadS(){try{const d=localStorage.getItem("alc_v4");if(d)S={...S,...JSON.parse(d)};}catch(e){}}
+function saveS(){try{localStorage.setItem("alc_v4",JSON.stringify(S));}catch(e){}}
+loadS();
+
+// MODE
+function applyMode(){document.body.className=S.mode;document.getElementById("modeBtn").textContent=S.mode==="dark"?"☀️":"🌙";}
+function toggleMode(){S.mode=S.mode==="dark"?"light":"dark";saveS();applyMode();}
+applyMode();
+
+// HELPERS
+function isPartDone(ci,pi){return !!(S.cp[ci]&&S.cp[ci][pi]);}
+function markDone(ci,pi){if(!S.cp[ci])S.cp[ci]={};S.cp[ci][pi]=true;}
+function isChDone(ch){return ch.parts.every(p=>isPartDone(ch.id,p.id));}
+function getTotalParts(){return CHAPTERS.reduce((a,c)=>a+c.parts.length,0);}
+function getDoneParts(){return CHAPTERS.reduce((a,c)=>a+c.parts.filter(p=>isPartDone(c.id,p.id)).length,0);}
+function getPct(){return Math.round(getDoneParts()/getTotalParts()*100);}
+function shuffle(arr){for(let i=arr.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[arr[i],arr[j]]=[arr[j],arr[i]];}return arr;}
+function toast(msg){const t=document.getElementById("toast");t.textContent=msg;t.style.display="block";setTimeout(()=>t.style.display="none",2200);}
+function updateBar(){const p=getPct();document.getElementById("globalBar").style.width=p+"%";document.getElementById("globalPct").textContent=p+"%";document.getElementById("totalXP").textContent=S.xp;}
+function showScreen(id){document.querySelectorAll(".screen").forEach(s=>s.classList.remove("active"));document.getElementById("screen-"+id).classList.add("active");}
+function goHome(){showScreen("home");renderHome();}
+
+// ===== RENDER HOME =====
+function renderHome(){
+  const done=getDoneParts(),total=getTotalParts(),pct=getPct();
+  updateBar();
+  document.getElementById("homeStats").innerHTML=`
+    <div class="stat-box"><div class="sv">${pct}%</div><div class="sl">Gesamtfortschritt</div></div>
+    <div class="stat-box"><div class="sv">${done}/${total}</div><div class="sl">Einheiten abgeschlossen</div></div>
+    <div class="stat-box"><div class="sv">${S.xp}</div><div class="sl">XP verdient</div></div>
+    <div class="stat-box"><div class="sv">${S.btDone?S.btScore+"%":"–"}</div><div class="sl">Abschlusstest</div></div>
+  `;
+  const grid=document.getElementById("chaptersGrid");grid.innerHTML="";
+  let allDone=true;
+  CHAPTERS.forEach((ch,i)=>{
+    const unlocked=i===0||isChDone(CHAPTERS[i-1]);
+    const chDone=isChDone(ch);
+    if(!chDone)allDone=false;
+    const pd=ch.parts.filter(p=>isPartDone(ch.id,p.id)).length,pt=ch.parts.length,pp=Math.round(pd/pt*100);
+    const card=document.createElement("div");
+    card.className="ch-card"+(chDone?" done":"")+(unlocked?"":" locked");
+    card.innerHTML=`${!unlocked?'<div class="lock-icon">🔒</div>':''}${chDone?'<div class="done-badge">✓ Done</div>':''}
+      <div class="ch-emoji">${ch.emoji}</div><h3>${ch.id}. ${ch.title}</h3>
+      <div class="ch-meta">${pd}/${pt} Einheiten · ${pp}%</div>
+      <div class="ch-pbar"><div class="ch-pbar-fill" style="width:${pp}%;background:${ch.color}"></div></div>`;
+    if(unlocked)card.onclick=()=>openChapter(ch.id);
+    grid.appendChild(card);
+  });
+  const actions=document.getElementById("homeActions");actions.innerHTML="";
+  const ab=document.createElement("button");
+  ab.className="next-btn secondary";ab.style.cssText="width:auto;padding:10px 18px;font-size:13px;";
+  ab.textContent="📊 Statistiken";ab.onclick=()=>{showScreen("analytics");renderAnalytics();};
+  actions.appendChild(ab);
+  if(done>=Math.floor(getTotalParts()*0.7)||S.btDone){
+    const bt=document.createElement("button");
+    bt.className="next-btn";bt.style.cssText="width:auto;padding:10px 18px;font-size:13px;background:#d97706;";
+    bt.textContent=S.btDone?"🏆 Abschlusstest wiederholen":"🏆 Großer Abschlusstest";
+    bt.onclick=()=>openBigTest();actions.appendChild(bt);
+  }
+}
+
+// ===== LESSON =====
+let curCh=null,curPIdx=0,curView="content";
+let qState={qs:[],cur:0,ans:[],answered:false};
+
+function openChapter(chId){
+  curCh=CHAPTERS.find(c=>c.id===chId);curPIdx=0;
+  for(let i=0;i<curCh.parts.length;i++){if(!isPartDone(chId,curCh.parts[i].id)){curPIdx=i;break;} if(i===curCh.parts.length-1)curPIdx=i;}
+  curView="content";showScreen("lesson");renderLesson();
+}
+function renderLesson(){
+  const ch=curCh,part=ch.parts[curPIdx];
+  document.getElementById("lessonTitle").textContent=`${ch.emoji} ${ch.title}`;
+  document.getElementById("lessonSub").textContent=`Teil ${curPIdx+1}/${ch.parts.length}: ${part.title}`;
+  const nav=document.getElementById("partsNav");nav.innerHTML="";
+  ch.parts.forEach((p,i)=>{
+    const d=document.createElement("div");
+    d.className="part-dot"+(isPartDone(ch.id,p.id)?" done":i===curPIdx?" active":i>curPIdx&&!isPartDone(ch.id,p.id)?" locked":"");
+    d.textContent=i+1;d.title=p.title;
+    if(i<=curPIdx||isPartDone(ch.id,p.id))d.onclick=()=>{curPIdx=i;curView="content";renderLesson();};
+    nav.appendChild(d);
+  });
+  if(curView==="content")renderContent(part);
+  else if(curView==="quiz")renderQuiz(part);
+  else renderResult(part);
+}
+
+function renderContent(part){
+  const body=document.getElementById("lessonBody");
+  if(part.type==="product"){
+    const pr=part.product;
+    let priceHTML=pr.prices.map(p=>`<div class="price-box"><div class="pv">${p.price}</div><div class="pl">${p.label}</div>${p.sub?`<div style="font-size:10px;color:var(--sub);margin-top:1px">${p.sub}</div>`:""}${p.hint?`<div class="pa">${p.hint}</div>`:""}</div>`).join("");
+    let csHTML=pr.crosssell.map(cs=>`<div class="cs-item"><strong>${cs.name}</strong>${cs.desc}</div>`).join("");
+    body.innerHTML=`
+    <div class="prod-page">
+      <div class="prod-header">
+        <div class="prod-visual">${part.svg}</div>
+        <div class="prod-info">
+          <div class="prod-name">${pr.name}</div>
+          <div class="prod-artnr">${pr.artnr}</div>
+          <div class="prod-tagrow">${pr.tags.map(t=>`<span class="tag">${t}</span>`).join("")}</div>
+          <div class="prod-desc">${pr.desc}</div>
+        </div>
+      </div>
+      <div class="prod-body">
+        <h3>💰 Preise (netto zzgl. USt.)</h3>
+        <div class="price-grid">${priceHTML}</div>
+        <h3 style="margin-top:14px">🎯 Warum dieses Produkt?</h3>
+        <div class="info-box green">${pr.why}</div>
+        <h3 style="margin-top:14px">📋 Anwendung</h3>
+        <div class="steps">${pr.anwendung.map((s,i)=>`<div class="step"><div class="step-num">${i+1}</div><div class="step-text">${s}</div></div>`).join("")}</div>
+        <h3 style="margin-top:14px">🔗 Cross-Selling</h3>
+        <div class="cross-sell-row">${csHTML}</div>
+        <h3 style="margin-top:14px">⚡ Merksatz & Einwand</h3>
+        <div class="info-box">${pr.merksatz}</div>
+        <div class="info-box red">${pr.objection}</div>
+      </div>
+    </div>
+    <button class="next-btn" onclick="startQuiz()">📝 Zum Test dieser Einheit →</button>`;
+  } else {
+    let html="";
+    part.content.forEach(b=>{
+      if(b.type==="h2")html+=`<div class="content-card"><h2>${b.text}</h2>`;
+      else if(b.type==="p")html+=`<p>${b.text}</p>`;
+      else if(b.type==="highlight")html+=`<div class="highlight">${b.text}</div>`;
+      else if(b.type==="table"){html+=`<div class="tbl-wrap"><table><thead><tr>${b.headers.map(h=>`<th>${h}</th>`).join("")}</tr></thead><tbody>`;b.rows.forEach(r=>{html+=`<tr>${r.map(c=>`<td>${c}</td>`).join("")}</tr>`;});html+=`</tbody></table></div>`;}
+    });
+    html+="</div>";
+    html+=`<button class="next-btn" onclick="startQuiz()">📝 Zum Test dieser Einheit →</button>`;
+    body.innerHTML=`<div style="display:flex;align-items:center;justify-content:center;margin-bottom:12px">${part.svg}</div>${html}`;
+  }
+}
+
+function startQuiz(){
+  const part=curCh.parts[curPIdx];
+  qState={qs:shuffle([...part.questions]),cur:0,ans:[],answered:false};
+  curView="quiz";renderQuiz(part);
+}
+function renderQuiz(part){
+  const qs=qState.qs,ci=qState.cur,q=qs[ci],pct=Math.round(ci/qs.length*100);
+  document.getElementById("lessonBody").innerHTML=`
+    <div class="quiz-card">
+      <div class="quiz-prog">Frage ${ci+1} von ${qs.length}</div>
+      <div class="qpb"><div class="qpf" style="width:${pct}%"></div></div>
+      <div class="quiz-q">${q.q}</div>
+      <div class="options" id="opts">${q.opts.map((o,i)=>`<button class="opt" id="o${i}" onclick="selectOpt(${i})">${o}</button>`).join("")}</div>
+      <div id="fb"></div>
+    </div>`;
+}
+function selectOpt(idx){
+  if(qState.answered)return;qState.answered=true;
+  const q=qState.qs[qState.cur],ok=idx===q.correct;
+  qState.ans.push({q:q.q,idx,ok,ci:q.correct,explain:q.explain,ct:q.opts[q.correct]});
+  q.opts.forEach((_,i)=>{const el=document.getElementById("o"+i);el.classList.add("disabled");if(i===q.correct)el.classList.add("correct");else if(i===idx&&!ok)el.classList.add("wrong");});
+  const isLast=qState.cur===qState.qs.length-1;
+  document.getElementById("fb").innerHTML=`<div class="feedback ${ok?"ok":"nok"}">${ok?"✅ Richtig! ":"❌ Falsch. "}${q.explain}</div>
+    <br><button class="next-btn ${ok?"green":""}" style="margin-top:8px" onclick="nextQ()">${isLast?"Ergebnis →":"Nächste →"}</button>`;
+}
+function nextQ(){
+  qState.answered=false;
+  if(qState.cur<qState.qs.length-1){qState.cur++;renderQuiz(curCh.parts[curPIdx]);}
+  else finishQuiz();
+}
+function finishQuiz(){
+  const part=curCh.parts[curPIdx],total=qState.ans.length,correct=qState.ans.filter(a=>a.ok).length,score=Math.round(correct/total*100);
+  const wrong=qState.ans.filter(a=>!a.ok).map(a=>a.q);
+  if(!S.qa[part.id])S.qa[part.id]={attempts:0,last:0,wrong:[]};
+  S.qa[part.id].attempts++;S.qa[part.id].last=score;S.qa[part.id].wrong=wrong;
+  if(score>=70){markDone(curCh.id,part.id);const xg=score>=90?30:20;S.xp+=xg;toast(`+${xg} XP! 🔥`);}
+  saveS();curView="result";renderResult(part,score,correct,total,wrong);
+}
+function renderResult(part,score,correct,total,wrong){
+  if(score===undefined){const a=S.qa[part.id];if(!a){curView="content";renderLesson();return;}score=a.last;wrong=a.wrong;correct=Math.round(score/100*part.questions.length);total=part.questions.length;}
+  const passed=score>=70,stars=score>=90?"⭐⭐⭐":score>=70?"⭐⭐":score>=50?"⭐":"";
+  const isLast=curPIdx===curCh.parts.length-1;
+  let wHTML="";
+  if(wrong&&wrong.length>0){wHTML=`<div class="wrong-list"><div style="font-size:11px;font-weight:700;color:var(--sub);margin-bottom:8px">Zum Wiederholen:</div>`;
+    wrong.forEach(wq=>{const f=part.questions.find(x=>x.q===wq);if(f)wHTML+=`<div class="wrong-item"><div class="wi-q">❌ ${f.q}</div><div class="wi-a">✅ ${f.opts[f.correct]}</div></div>`;});
+    wHTML+=`</div>`;}
+  let btns=`<button class="next-btn secondary" style="margin-bottom:8px" onclick="startQuiz()">🔄 Wiederholen</button>`;
+  if(passed&&!isLast)btns+=`<button class="next-btn green" onclick="nextPart()">→ Nächste Einheit</button>`;
+  else if(passed&&isLast)btns+=`<button class="next-btn green" onclick="goHome()">🏠 Kapitel abgeschlossen!</button>`;
+  else btns=`<button class="next-btn" style="margin-bottom:8px" onclick="curView='content';renderLesson()">📖 Nochmal lesen</button>${btns}`;
+  document.getElementById("lessonBody").innerHTML=`<div class="result-card">
+    <div class="result-score" style="color:${passed?"var(--green)":"var(--red)"}">${score}%</div>
+    <div style="font-size:13px;color:var(--sub)">${correct} von ${total} richtig</div>
+    <div class="result-stars">${stars}</div>
+    <div class="result-msg">${passed?"✅ Bestanden!"+( score>=90?" Hervorragend! 🎉":" Gut gemacht!"):"❌ Noch nicht (min. 70%). Lies die Einheit nochmal."}</div>
+    ${wHTML}
+  </div>${btns}`;
+}
+function nextPart(){curPIdx++;curView="content";renderLesson();}
+
+// BIG TEST
+let bt={qs:[],cur:0,ans:[],answered:false,phase:"intro"};
+function openBigTest(){bt={qs:shuffle([...BIGTEST_QS]),cur:0,ans:[],answered:false,phase:"intro"};showScreen("bigtest");renderBT();}
+function renderBT(){
+  const body=document.getElementById("bigtestBody");
+  if(bt.phase==="intro"){body.innerHTML=`<div class="bigtest-intro"><div class="bi-emoji">🏆</div><h2>Großer Abschlusstest</h2><p>30 Fragen aus allen 5 Kapiteln mit echten Preisen und Produktdetails. Mindestens 80% zum Bestehen!</p><button class="next-btn green" style="width:auto;padding:12px 28px;" onclick="bt.phase='quiz';renderBT()">Test starten →</button></div>`;return;}
+  if(bt.phase==="result"){renderBTResult();return;}
+  const q=bt.qs[bt.cur],ch=CHAPTERS.find(c=>c.id===q.chapter),pct=Math.round(bt.cur/bt.qs.length*100);
+  body.innerHTML=`<div class="quiz-card">
+    <div class="quiz-prog">Frage ${bt.cur+1} von ${bt.qs.length} · <span style="color:${ch.color}">${ch.emoji} ${ch.title}</span></div>
+    <div class="qpb"><div class="qpf" style="width:${pct}%"></div></div>
+    <div class="quiz-q">${q.q}</div>
+    <div class="options" id="btopts">${q.opts.map((o,i)=>`<button class="opt" id="bto${i}" onclick="btSel(${i})">${o}</button>`).join("")}</div>
+    <div id="btfb"></div>
+  </div>`;
+}
+function btSel(idx){
+  if(bt.answered)return;bt.answered=true;
+  const q=bt.qs[bt.cur],ok=idx===q.correct;
+  bt.ans.push({ok,chapter:q.chapter,q:q.q,ct:q.opts[q.correct]});
+  q.opts.forEach((_,i)=>{const el=document.getElementById("bto"+i);el.classList.add("disabled");if(i===q.correct)el.classList.add("correct");else if(i===idx&&!ok)el.classList.add("wrong");});
+  const isLast=bt.cur===bt.qs.length-1;
+  document.getElementById("btfb").innerHTML=`<div class="feedback ${ok?"ok":"nok"}">${ok?"✅ Richtig!":"❌ Falsch. Richtig: "+q.opts[q.correct]}</div>
+    <br><button class="next-btn" style="margin-top:8px" onclick="btNext()">${isLast?"Ergebnis →":"Weiter →"}</button>`;
+}
+function btNext(){
+  bt.answered=false;
+  if(bt.cur<bt.qs.length-1){bt.cur++;renderBT();}
+  else{
+    const total=bt.ans.length,correct=bt.ans.filter(a=>a.ok).length,score=Math.round(correct/total*100);
+    const wrong=bt.ans.filter(a=>!a.ok);
+    S.btDone=true;S.btScore=score;S.btWrong=wrong.map(a=>({q:a.q,ct:a.ct,chapter:a.chapter}));
+    if(score>=80)S.xp+=100;saveS();bt.phase="result";renderBT();
+  }
+}
+function renderBTResult(){
+  const body=document.getElementById("bigtestBody");
+  const total=bt.ans.length,correct=bt.ans.filter(a=>a.ok).length,score=S.btScore,passed=score>=80;
+  const chStats={};CHAPTERS.forEach(c=>chStats[c.id]={t:0,ok:0});
+  bt.ans.forEach(a=>{chStats[a.chapter].t++;if(a.ok)chStats[a.chapter].ok++;});
+  let wHTML="";
+  if(S.btWrong.length>0){wHTML=`<div class="wrong-list" style="text-align:left;margin-top:14px"><div style="font-size:12px;font-weight:700;color:var(--sub);margin-bottom:8px">Falsch – nochmal lernen:</div>`;
+    S.btWrong.forEach(w=>{const ch=CHAPTERS.find(c=>c.id===w.chapter);wHTML+=`<div class="wrong-item"><div style="font-size:10px;color:${ch.color}">${ch.emoji} ${ch.title}</div><div class="wi-q">❌ ${w.q}</div><div class="wi-a">✅ ${w.ct}</div></div>`;});
+    wHTML+=`</div>`;}
+  body.innerHTML=`<div class="result-card">
+    <div class="result-score" style="color:${passed?"var(--green)":"var(--red)"}">${score}%</div>
+    <div style="font-size:13px;color:var(--sub)">${correct} von ${total} · ${passed?"Bestanden ✅":"Nicht bestanden ❌ (min. 80%)"}</div>
+    <div class="result-stars">${score>=90?"⭐⭐⭐":score>=80?"⭐⭐":score>=60?"⭐":""}</div>
+    <div class="result-msg">${passed?"🎉 Glückwunsch! ALCLEAR-Profi-Status erreicht!":"Geh die schwachen Kapitel nochmal durch."}</div>
+    <div style="margin-top:14px">${CHAPTERS.map(c=>{const cs=chStats[c.id],p=cs.t?Math.round(cs.ok/cs.t*100):0;return`<div class="bar-row"><div class="bar-label">${c.emoji} ${c.title}</div><div class="bar-track"><div class="bar-fill" style="width:${p}%;background:${c.color}"></div></div><div class="bar-pct" style="color:${p>=80?"var(--green)":"var(--red)"}">${p}%</div></div>`;}).join("")}
+    </div>${wHTML}
+  </div>
+  <div style="display:flex;gap:10px;margin-top:4px">
+    <button class="next-btn" style="flex:1;background:#d97706" onclick="openBigTest()">🔄 Wiederholen</button>
+    <button class="next-btn secondary" style="flex:1" onclick="goHome()">🏠 Übersicht</button>
+  </div>`;
+}
+
+// ANALYTICS
+function renderAnalytics(){
+  const body=document.getElementById("analyticsBody");
+  let html=`<div class="ana-grid">`;
+  html+=`<div class="ana-card"><h3>Kapitel-Fortschritt</h3>`;
+  CHAPTERS.forEach(ch=>{const d=ch.parts.filter(p=>isPartDone(ch.id,p.id)).length,t=ch.parts.length,p=Math.round(d/t*100);html+=`<div class="bar-row"><div class="bar-label">${ch.emoji} ${ch.title}</div><div class="bar-track"><div class="bar-fill" style="width:${p}%;background:${ch.color}"></div></div><div class="bar-pct">${p}%</div></div>`;});
+  html+=`</div>`;
+  html+=`<div class="ana-card"><h3>Quiz-Ergebnisse</h3>`;
+  CHAPTERS.forEach(ch=>ch.parts.forEach(p=>{const a=S.qa[p.id],sc=a?a.last:null,cl=sc===null?"var(--border)":sc>=90?"var(--green)":sc>=70?"var(--yellow)":"var(--red)";html+=`<div class="bar-row"><div class="bar-label" style="font-size:10px">${p.title.substring(0,17)}…</div><div class="bar-track"><div class="bar-fill" style="width:${sc||0}%;background:${cl}"></div></div><div class="bar-pct" style="color:${cl}">${sc!==null?sc+"%":"–"}</div></div>`;}));
+  html+=`</div></div>`;
+  html+=`<div class="content-card"><h2>Zusammenfassung</h2>
+    <p>Abgeschlossen: <strong>${getDoneParts()} von ${getTotalParts()}</strong> (${getPct()}%)</p>
+    <p>XP: <strong>${S.xp}</strong></p>
+    <p>Quiz-Versuche: <strong>${Object.values(S.qa).reduce((a,v)=>a+v.attempts,0)}</strong></p>
+    <p>Abschlusstest: <strong>${S.btDone?S.btScore+"% ("+( S.btScore>=80?"Bestanden ✅":"Nicht bestanden ❌")+")":"Noch nicht gemacht"}</strong></p>
+  </div>`;
+  body.innerHTML=html;
+}
+
+updateBar();renderHome();
+</script>
+</body>
+</html>
